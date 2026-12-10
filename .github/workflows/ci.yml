@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ipo
+          POSTGRES_PASSWORD: ipo_dev_password
+          POSTGRES_DB: ipo_management
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ipo" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ipo:ipo_dev_password@localhost:5432/ipo_management?schema=public
+      JWT_SECRET: ci-only-secret-that-is-long-enough-for-tests-1234567890
+      PAN_HASH_KEY: ci-only-pan-hash-key
+      THROTTLE_LIMIT: "5000"
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:deploy
+      - run: npm run build
+      - run: npm run test
+      - name: Seed and run API end-to-end tests
+        run: |
+          npm run db:seed -- --reset
+          node apps/api/dist/main.js &
+          for i in $(seq 1 30); do curl -sf localhost:4000/api/health && break; sleep 1; done
+          npm run test:e2e -w @ipo/api

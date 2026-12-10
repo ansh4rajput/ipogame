@@ -1,0 +1,670 @@
+// Bulk IPO Management System — V1 database schema
+// Money is always stored as integer paise (BigInt). Never use floats for ledger values.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  ACCOUNT_MANAGER
+}
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  INACTIVE
+}
+
+enum AccountStatus {
+  ACTIVE
+  FROZEN
+  SUSPENDED
+  CLOSED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum IpoStatus {
+  UPCOMING
+  OPEN
+  CLOSED
+  LISTED
+}
+
+enum BoardType {
+  MAINBOARD
+  SME
+}
+
+enum BidStatus {
+  DRAFT
+  PREPARED
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  EXTERNAL_UNKNOWN
+}
+
+enum MandateStatus {
+  NOT_REQUESTED
+  PENDING_APPROVAL
+  APPROVED
+  BLOCK_CONFIRMED
+  FAILED
+  RELEASE_EXPECTED
+  RELEASED
+  DEBITED
+}
+
+enum AllotmentStatus {
+  AWAITING_RESULT
+  ALLOTTED
+  PARTIALLY_ALLOTTED
+  NOT_ALLOTTED
+  RECONCILIATION_PENDING
+  CONFIRMED
+}
+
+enum StatusKind {
+  BID
+  MANDATE
+  ALLOTMENT
+}
+
+enum LedgerTxnType {
+  OPENING_BALANCE
+  ADD_MONEY
+  DEBIT_MONEY
+  INTERNAL_TRANSFER
+  ALLOTMENT_DEBIT
+  ADJUSTMENT
+}
+
+enum FundBlockStatus {
+  PENDING
+  CONFIRMED
+  RELEASE_EXPECTED
+  RELEASED
+  CONVERTED
+  FAILED
+}
+
+enum CorrectionStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum TicketCategory {
+  BANK_ISSUE
+  DEMAT_LOGIN
+  PAN_KYC
+  UPI_MANDATE
+  IPO_APPLICATION
+  ALLOTMENT
+  SHARE_TRANSFER
+  FINANCIAL_MISMATCH
+  OTHER
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  AWAITING_INFORMATION
+  RESOLVED
+  CLOSED
+}
+
+// ─────────────────────────── Employees ───────────────────────────
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String
+  passwordHash  String
+  role          Role       @default(ACCOUNT_MANAGER)
+  status        UserStatus @default(ACTIVE)
+  mfaEnabled    Boolean    @default(false)
+  mfaSecret     String?
+  // Incremented on logout-everywhere, password reset or deactivation; invalidates old tokens.
+  tokenVersion  Int        @default(0)
+  failedLogins  Int        @default(0)
+  lockedUntil   DateTime?
+  lastLoginAt   DateTime?
+  // Account Managers see financial records only if explicitly authorised.
+  canViewFinance  Boolean  @default(false)
+  canEnterFinance Boolean  @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  assignedInvestors   Investor[]          @relation("AssignedManager")
+  auditEvents         AuditEvent[]
+  notifications       Notification[]
+  ticketsCreated      Ticket[]            @relation("TicketCreatedBy")
+  ticketsAssigned     Ticket[]            @relation("TicketAssignedTo")
+  ticketComments      TicketComment[]
+  accountNotes        AccountNote[]
+  ledgerTransactions  LedgerTransaction[]
+  applicationsPrepared IpoApplication[]   @relation("PreparedBy")
+  correctionRequests  CorrectionRequest[] @relation("CorrectionRequestedBy")
+  correctionReviews   CorrectionRequest[] @relation("CorrectionReviewedBy")
+  reconciliations     Reconciliation[]
+  statusEvents        ApplicationStatusEvent[]
+  importRuns          ImportRun[]
+}
+
+// ─────────────────────── Individual accounts ─────────────────────
+
+model Investor {
+  id                 String             @id @default(cuid())
+  code               String             @unique // e.g. INV-00001
+  fullName           String
+  dateOfBirth        DateTime?
+  mobile             String
+  email              String?
+  address            String?
+  accountType        String             @default("INDIVIDUAL")
+  // PAN is never stored in clear text: a keyed hash for duplicate detection + masked form for display.
+  panHash            String             @unique
+  panMasked          String
+  status             AccountStatus      @default(ACTIVE)
+  verificationStatus VerificationStatus @default(PENDING)
+  consentScope       String?
+  consentDate        DateTime?
+  assignedManagerId  String?
+  assignedManager    User?              @relation("AssignedManager", fields: [assignedManagerId], references: [id])
+  createdById        String?
+  updatedById        String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  demat        DematAccount?
+  bankAccounts BankAccount[]
+  applications IpoApplication[]
+  holdings     Holding[]
+  tickets      Ticket[]
+  notes        AccountNote[]
+
+  @@index([assignedManagerId])
+  @@index([fullName])
+  @@index([status])
+}
+
+model DematAccount {
+  id         String        @id @default(cuid())
+  investorId String        @unique
+  investor   Investor      @relation(fields: [investorId], references: [id], onDelete: Cascade)
+  broker     String        @default("Angel One")
+  clientId   String
+  boIdMasked String?
+  status     AccountStatus @default(ACTIVE)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([broker, clientId])
+}
+
+// ─────────────────────── Financial Managers ──────────────────────
+
+model FinancialManager {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  notes     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bankAccounts BankAccount[]
+}
+
+// A bank account always belongs to one investor (the legal account holder) and can be
+// overseen by one Financial Manager, whose screens show totals of the accounts under them.
+model BankAccount {
+  id                 String            @id @default(cuid())
+  investorId         String
+  investor           Investor          @relation(fields: [investorId], references: [id])
+  financialManagerId String?
+  financialManager   FinancialManager? @relation(fields: [financialManagerId], references: [id])
+  bankName           String
+  accountMasked      String // only last 4 digits kept, e.g. XXXXXX1234
+  ifsc               String
+  upiId              String?
+  isPrimary          Boolean           @default(true)
+  isActive           Boolean           @default(true)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  ledgerEntries   LedgerEntry[]
+  fundBlocks      FundBlock[]
+  reconciliations Reconciliation[]
+  applications    IpoApplication[]
+
+  @@index([financialManagerId])
+  @@index([investorId])
+}
+
+// ──────────────────────────── Ledger ─────────────────────────────
+
+// Double-entry style: one transaction, one or more entries. Entries are append-only.
+model LedgerTransaction {
+  id             String        @id @default(cuid())
+  code           String        @unique // TXN-000001
+  type           LedgerTxnType
+  txnDate        DateTime
+  category       String?
+  note           String?
+  recipient      String?
+  reference      String?
+  idempotencyKey String        @unique
+  reversesId     String?       @unique
+  reverses       LedgerTransaction?  @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy     LedgerTransaction?  @relation("Reversal")
+  applicationId  String?
+  createdById    String
+  createdBy      User          @relation(fields: [createdById], references: [id])
+  createdAt      DateTime      @default(now())
+
+  entries LedgerEntry[]
+
+  @@index([txnDate])
+  @@index([type])
+}
+
+model LedgerEntry {
+  id            String            @id @default(cuid())
+  transactionId String
+  transaction   LedgerTransaction @relation(fields: [transactionId], references: [id])
+  bankAccountId String
+  bankAccount   BankAccount       @relation(fields: [bankAccountId], references: [id])
+  // Signed: positive = credit, negative = debit.
+  amountPaise   BigInt
+  createdAt     DateTime          @default(now())
+
+  @@index([bankAccountId])
+}
+
+// IPO blocks are tracked separately from cash so a block is never counted as a debit.
+model FundBlock {
+  id            String          @id @default(cuid())
+  bankAccountId String
+  bankAccount   BankAccount     @relation(fields: [bankAccountId], references: [id])
+  applicationId String          @unique
+  application   IpoApplication  @relation(fields: [applicationId], references: [id])
+  amountPaise   BigInt
+  status        FundBlockStatus @default(PENDING)
+  confirmedAt   DateTime?
+  releasedAt    DateTime?
+  updatedAt     DateTime        @updatedAt
+  createdAt     DateTime        @default(now())
+
+  @@index([bankAccountId, status])
+}
+
+model Reconciliation {
+  id                    String      @id @default(cuid())
+  bankAccountId         String
+  bankAccount           BankAccount @relation(fields: [bankAccountId], references: [id])
+  statementBalancePaise BigInt
+  ledgerBalancePaise    BigInt
+  differencePaise       BigInt
+  statementDate         DateTime
+  note                  String?
+  createdById           String
+  createdBy             User        @relation(fields: [createdById], references: [id])
+  createdAt             DateTime    @default(now())
+
+  @@index([bankAccountId, statementDate])
+}
+
+model CorrectionRequest {
+  id            String           @id @default(cuid())
+  transactionId String
+  reason        String
+  status        CorrectionStatus @default(REQUESTED)
+  requestedById String
+  requestedBy   User             @relation("CorrectionRequestedBy", fields: [requestedById], references: [id])
+  reviewedById  String?
+  reviewedBy    User?            @relation("CorrectionReviewedBy", fields: [reviewedById], references: [id])
+  reviewNote    String?
+  createdAt     DateTime         @default(now())
+  reviewedAt    DateTime?
+}
+
+// ───────────────────────────── IPOs ──────────────────────────────
+
+model IpoIssue {
+  id                   String    @id @default(cuid())
+  name                 String
+  slug                 String    @unique
+  sector               String?
+  description          String?
+  board                BoardType @default(MAINBOARD)
+  status               IpoStatus @default(UPCOMING)
+  priceBandLowPaise    BigInt
+  priceBandHighPaise   BigInt
+  lotSize              Int
+  issueSizeCrore       Decimal?  @db.Decimal(14, 2)
+  freshIssueCrore      Decimal?  @db.Decimal(14, 2)
+  ofsCrore             Decimal?  @db.Decimal(14, 2)
+  retailReservationPct Decimal?  @db.Decimal(5, 2)
+  openDate             DateTime?
+  closeDate            DateTime?
+  allotmentDate        DateTime?
+  listingDate          DateTime?
+  listingPricePaise    BigInt?
+  isin                 String?
+  registrar            String?
+  leadManagers         String?
+  financials           Json?     // [{year, revenueCr, patCr, netWorthCr, debtCr}]
+  peers                Json?     // [{name, pe, roe}]
+  sourceName           String?
+  sourceUpdatedAt      DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  subscriptions IpoSubscriptionSnapshot[]
+  gmpHistory    GmpSnapshot[]
+  scores        IpoResearchScore[]
+  applications  IpoApplication[]
+  batches       ApplicationBatch[]
+  holdings      Holding[]
+
+  @@index([status])
+}
+
+model IpoSubscriptionSnapshot {
+  id         String   @id @default(cuid())
+  ipoId      String
+  ipo        IpoIssue @relation(fields: [ipoId], references: [id], onDelete: Cascade)
+  day        Int
+  retailX    Decimal  @db.Decimal(8, 2)
+  niiX       Decimal  @db.Decimal(8, 2)
+  qibX       Decimal  @db.Decimal(8, 2)
+  totalX     Decimal  @db.Decimal(8, 2)
+  capturedAt DateTime @default(now())
+  source     String?
+
+  @@index([ipoId, capturedAt])
+}
+
+// GMP is unofficial market sentiment and is always labelled as such.
+model GmpSnapshot {
+  id         String   @id @default(cuid())
+  ipoId      String
+  ipo        IpoIssue @relation(fields: [ipoId], references: [id], onDelete: Cascade)
+  gmpPaise   BigInt
+  capturedAt DateTime @default(now())
+  source     String?
+
+  @@index([ipoId, capturedAt])
+}
+
+model ScoringModel {
+  id        String   @id @default(cuid())
+  version   Int      @unique
+  // [{key, label, weight}] — weights must add to 100
+  criteria  Json
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  scores IpoResearchScore[]
+}
+
+model IpoResearchScore {
+  id           String       @id @default(cuid())
+  ipoId        String
+  ipo          IpoIssue     @relation(fields: [ipoId], references: [id], onDelete: Cascade)
+  modelId      String
+  model        ScoringModel @relation(fields: [modelId], references: [id])
+  inputs       Json         // {key: 0-100 | null}
+  breakdown    Json         // [{key, label, weight, input, contribution}]
+  missing      Json         // [key]
+  score        Decimal      @db.Decimal(5, 2)
+  calculatedAt DateTime     @default(now())
+
+  @@index([ipoId, calculatedAt])
+}
+
+// ───────────────────────── Applications ──────────────────────────
+
+model ApplicationBatch {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  ipoId       String
+  ipo         IpoIssue @relation(fields: [ipoId], references: [id])
+  createdById String
+  note        String?
+  createdAt   DateTime @default(now())
+
+  applications IpoApplication[]
+}
+
+model IpoApplication {
+  id              String          @id @default(cuid())
+  code            String          @unique // APP-000001
+  investorId      String
+  investor        Investor        @relation(fields: [investorId], references: [id])
+  ipoId           String
+  ipo             IpoIssue        @relation(fields: [ipoId], references: [id])
+  bankAccountId   String
+  bankAccount     BankAccount     @relation(fields: [bankAccountId], references: [id])
+  batchId         String?
+  batch           ApplicationBatch? @relation(fields: [batchId], references: [id])
+  category        String          @default("RETAIL")
+  lots            Int
+  quantity        Int
+  bidPricePaise   BigInt
+  amountPaise     BigInt
+  upiId           String?
+  bidStatus       BidStatus       @default(DRAFT)
+  mandateStatus   MandateStatus   @default(NOT_REQUESTED)
+  allotmentStatus AllotmentStatus @default(AWAITING_RESULT)
+  externalRef     String?
+  validationNotes Json?
+  preparedById    String
+  preparedBy      User            @relation("PreparedBy", fields: [preparedById], references: [id])
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  fundBlock    FundBlock?
+  allotment    Allotment?
+  statusEvents ApplicationStatusEvent[]
+
+  // One application per investor (PAN) per IPO.
+  @@unique([ipoId, investorId])
+  @@index([bidStatus])
+  @@index([mandateStatus])
+}
+
+model ApplicationStatusEvent {
+  id             String         @id @default(cuid())
+  applicationId  String
+  application    IpoApplication @relation(fields: [applicationId], references: [id])
+  kind           StatusKind
+  fromStatus     String
+  toStatus       String
+  source         String         // MANUAL | IMPORT | INTEGRATION
+  externalRef    String?
+  note           String?
+  idempotencyKey String         @unique
+  createdById    String?
+  createdBy      User?          @relation(fields: [createdById], references: [id])
+  createdAt      DateTime       @default(now())
+
+  @@index([applicationId, createdAt])
+}
+
+// ─────────────────────── Allotments & holdings ───────────────────
+
+model Allotment {
+  id                String          @id @default(cuid())
+  applicationId     String          @unique
+  application       IpoApplication  @relation(fields: [applicationId], references: [id])
+  appliedQty        Int
+  allottedQty       Int
+  issuePricePaise   BigInt
+  costPaise         BigInt
+  status            AllotmentStatus
+  creditedQty       Int             @default(0)
+  importRunId       String?
+  importRun         ImportRun?      @relation(fields: [importRunId], references: [id])
+  recordedAt        DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model Holding {
+  id            String    @id @default(cuid())
+  investorId    String
+  investor      Investor  @relation(fields: [investorId], references: [id])
+  ipoId         String?
+  ipo           IpoIssue? @relation(fields: [ipoId], references: [id])
+  isin          String?
+  symbol        String
+  quantity      Int
+  avgCostPaise  BigInt
+  source        String    @default("ALLOTMENT") // ALLOTMENT | MANUAL | BROKER_SYNC
+  verifiedAt    DateTime?
+  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime  @default(now())
+
+  @@unique([investorId, symbol])
+}
+
+model ImportRun {
+  id          String   @id @default(cuid())
+  kind        String   // ACCOUNTS | ALLOTMENTS
+  fileName    String?
+  totalRows   Int
+  okRows      Int
+  failedRows  Int
+  errors      Json
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  allotments Allotment[]
+}
+
+// ─────────────────────── Tickets & notes ─────────────────────────
+
+model Ticket {
+  id           String         @id @default(cuid())
+  code         String         @unique // TKT-0001
+  title        String
+  description  String
+  category     TicketCategory
+  priority     TicketPriority @default(MEDIUM)
+  status       TicketStatus   @default(OPEN)
+  investorId   String?
+  investor     Investor?      @relation(fields: [investorId], references: [id])
+  assignedToId String?
+  assignedTo   User?          @relation("TicketAssignedTo", fields: [assignedToId], references: [id])
+  createdById  String
+  createdBy    User           @relation("TicketCreatedBy", fields: [createdById], references: [id])
+  resolution   String?
+  resolvedAt   DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  comments TicketComment[]
+  history  TicketStatusHistory[]
+
+  @@index([status])
+  @@index([investorId])
+}
+
+model TicketComment {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model TicketStatusHistory {
+  id         String       @id @default(cuid())
+  ticketId   String
+  ticket     Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  fromStatus TicketStatus?
+  toStatus   TicketStatus
+  changedById String
+  note       String?
+  createdAt  DateTime     @default(now())
+}
+
+model AccountNote {
+  id         String   @id @default(cuid())
+  investorId String
+  investor   Investor @relation(fields: [investorId], references: [id])
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  body       String
+  isAdminOnly Boolean @default(false)
+  createdAt  DateTime @default(now())
+}
+
+// ──────────────────── Notifications & audit ──────────────────────
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+// Append-only. Never stores passwords, OTPs, tokens or unmasked identity numbers.
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  before     Json?
+  after      Json?
+  requestId  String?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
+
+model Counter {
+  name  String @id
+  value Int    @default(0)
+}

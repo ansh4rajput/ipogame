@@ -1,0 +1,25 @@
+{
+  "name": "bulk-ipo-management",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal platform for managing IPO applications, allotments and fund tracking across individual demat accounts",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:generate": "npm run generate -w @ipo/database",
+    "db:migrate": "npm run migrate -w @ipo/database",
+    "db:deploy": "npm run deploy -w @ipo/database",
+    "db:seed": "npm run seed -w @ipo/database",
+    "build:shared": "npm run build -w @ipo/shared",
+    "dev:api": "npm run start:dev -w @ipo/api",
+    "dev:web": "npm run dev -w @ipo/web",
+    "build": "npm run build -w @ipo/shared && npm run build -w @ipo/api && npm run build -w @ipo/web",
+    "test": "npm run test -w @ipo/shared && npm run test -w @ipo/api",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

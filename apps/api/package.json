@@ -1,0 +1,37 @@
+{
+  "name": "@ipo/api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "test": "echo \"Calculation unit tests live in @ipo/shared. Run test:e2e against a running API.\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:e2e": "vitest run test/e2e.test.ts"
+  },
+  "dependencies": {
+    "@ipo/database": "1.0.0",
+    "@ipo/shared": "1.0.0",
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "@nestjs/throttler": "^6.4.0",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.0",
+    "exceljs": "^4.4.0",
+    "helmet": "^8.1.0",
+    "otplib": "^12.0.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
