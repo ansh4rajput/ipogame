@@ -29,7 +29,15 @@ It does **not** move real money, place orders, sell shares or log in to broker a
 - **Live integrations** (IPO Premium API, Angel One holdings, market-data providers). Each needs an authorised, documented API first. The code has no browser macros and never stores broker passwords, PINs or OTPs.
 - Identity-document upload and storage, BullMQ background workers and WebSocket push. V1 uses an in-process 15-minute IPO status job and polls for notifications.
 
-## Quick start (local)
+## Easiest way to test on a Mac
+
+1. Install **Docker Desktop** (https://www.docker.com/products/docker-desktop/) and open it once.
+2. Install **Node.js LTS** (https://nodejs.org).
+3. Open Terminal in this folder and run `bash start-mac.sh`. It opens http://localhost:3000 when ready.
+
+Run `bash start-mac.sh --reset` to wipe the test data and start fresh.
+
+## Quick start (local, manual)
 
 Requirements: Node 20+, Docker (or a local PostgreSQL 16).
 
