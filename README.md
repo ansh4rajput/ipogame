@@ -16,7 +16,8 @@ It does **not** move real money, place orders, sell shares or log in to broker a
 | 03 Architecture & database (Prisma/PostgreSQL, migrations, seed for 1,000 accounts) | ✅ |
 | 04 Authentication, MFA (TOTP), roles, account assignments, audit engine | ✅ |
 | 05 Individual accounts: list/search/filter, detail, create/edit, CSV bulk import with row-level errors, notes, activity | ✅ (document uploads → V2) |
-| 06 Financial Managers, ledger, Add/Debit/Transfer, reconciliation, corrections & reversals, central calculation engine | ✅ |
+| 06 Financial Managers with their **own** bank accounts (SBI, Mehsana, BoB…) and a separate ledger; individuals' ledger with Add/Debit/Transfer, reconciliation, corrections & reversals | ✅ |
+| Shared default UPI IDs (up to 5) the Super Admin can assign as placeholders; labelled, and applications are held until the holder's own UPI ID is saved | ✅ |
 | 07 IPO listings, subscriptions, GMP history (labelled unofficial), configurable versioned research scoring, status sync | ✅ (manual/admin data entry; provider adapters → V2) |
 | 08 Application preparation (single + batch), validation hold, separate bid/mandate/allotment statuses, history, bulk status, status-report import | ✅ (IPO Premium maturity level 1 + 2) |
 | 09 Allotments (manual + file import), debit/release confirmation, holdings | ✅ (gift transfers and Angel One holdings sync → later phase) |

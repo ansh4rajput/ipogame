@@ -15,6 +15,7 @@ export default function SettingsPage() {
     <div className="max-w-4xl space-y-4">
       <PageHeader title="Settings" />
       <Security mfaEnabled={!!user?.mfaEnabled} onChange={refresh} signOut={signOut} />
+      {isAdmin && <DefaultUpis />}
       {isAdmin && <Scoring />}
       {isAdmin && <Sync />}
     </div>
@@ -52,6 +53,41 @@ function Security({ mfaEnabled, onChange, signOut }: { mfaEnabled: boolean; onCh
         </div>
       </div>
       <div className="mt-3 space-y-2">{msg && <Notice tone="ok">{msg}</Notice>}<ErrorBox error={err} /></div>
+    </Card>
+  );
+}
+
+interface DU { id: string; upiId: string; label: string | null; isActive: boolean; assignedCount: number }
+function DefaultUpis() {
+  const { data, reload } = useApi<{ items: DU[]; max: number }>('/default-upis');
+  const [upiId, setUpiId] = useState('');
+  const [labelText, setLabelText] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const active = data?.items.filter((d) => d.isActive).length ?? 0;
+  return (
+    <Card title={`Shared default UPI IDs (${active}/${data?.max ?? 5})`}>
+      <p className="mb-3 text-sm text-slate-600">Placeholders you can assign to individuals who haven&apos;t given their own UPI ID yet. Accounts on a shared default are labelled, and their applications are held until the person&apos;s own UPI ID is saved.</p>
+      <table className="tbl mb-3">
+        <thead><tr><th>UPI ID</th><th>Label</th><th className="num">Accounts using it</th><th>Status</th><th></th></tr></thead>
+        <tbody>{data?.items.map((d) => (
+          <tr key={d.id}>
+            <td className="font-mono text-xs">{d.upiId}</td>
+            <td>{d.label ?? '—'}</td>
+            <td className="num">{d.assignedCount}</td>
+            <td><Status value={d.isActive ? 'ACTIVE' : 'INACTIVE'} /></td>
+            <td className="text-right"><Button size="sm" variant="ghost" onClick={() => api(`/default-upis/${d.id}`, { method: 'PATCH', body: { isActive: !d.isActive } }).then(reload).catch((e) => setErr(e.message))}>{d.isActive ? 'Deactivate' : 'Activate'}</Button></td>
+          </tr>
+        ))}</tbody>
+      </table>
+      {active < (data?.max ?? 5) && (
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label="UPI ID"><Input className="w-56" value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="name@bank" /></Field>
+          <Field label="Label (optional)"><Input className="w-48" value={labelText} onChange={(e) => setLabelText(e.target.value)} /></Field>
+          <Button size="sm" disabled={!upiId} onClick={() => api('/default-upis', { body: { upiId, label: labelText || undefined } }).then(() => { setUpiId(''); setLabelText(''); setErr(null); reload(); }).catch((e) => setErr(e.message))}>Add</Button>
+        </div>
+      )}
+      <p className="mt-2 text-[11px] text-muted">To assign one, go to Individual accounts, tick the accounts and choose &quot;Assign default UPI&quot;.</p>
+      <div className="mt-2"><ErrorBox error={err} /></div>
     </Card>
   );
 }

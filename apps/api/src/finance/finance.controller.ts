@@ -10,131 +10,9 @@ import { NotificationsService } from '../notifications/notifications';
 import { AuthUser, CurrentUser, isAdmin, Roles } from '../common/auth-user';
 import { paginate, parse, zDate, zPage, zRupees } from '../common/validation';
 import { FinanceService } from './finance.service';
+import { FinancialManagersController } from './financial-managers';
 
 const bankLabel = (b: { bankName: string; accountMasked: string }) => `${b.bankName} ${b.accountMasked.slice(-4)}`;
-
-@Controller('financial-managers')
-export class FinancialManagersController {
-  constructor(
-    private prisma: PrismaService,
-    private finance: FinanceService,
-    private access: AccessService,
-    private audit: AuditService,
-  ) {}
-
-  /** All Financial Managers with consolidated positions (bank-level breakdown on detail). */
-  @Get()
-  async list(@CurrentUser() user: AuthUser) {
-    this.access.requireFinanceView(user);
-    const fms = await this.prisma.financialManager.findMany({ orderBy: { name: 'asc' } });
-    const banks = await this.prisma.bankAccount.findMany({
-      where: { ...this.access.bankWhere(user), financialManagerId: { not: null } },
-      select: { id: true, financialManagerId: true },
-    });
-    const pos = await this.finance.positions({ id: { in: banks.map((b) => b.id) } });
-    const rows = fms.map((fm) => {
-      const mine = banks.filter((b) => b.financialManagerId === fm.id);
-      return { ...fm, bankCount: mine.length, position: sumPositions(mine.map((b) => pos.get(b.id)!)) };
-    });
-    const visible = isAdmin(user) ? rows : rows.filter((r) => r.bankCount > 0);
-    return { items: visible, total: sumPositions(visible.map((r) => r.position)) };
-  }
-
-  @Post()
-  @Roles('SUPER_ADMIN')
-  async create(@CurrentUser() user: AuthUser, @Body() body: unknown) {
-    const b = parse(
-      z.object({
-        name: z.string().trim().min(2),
-        phone: z.string().trim().optional(),
-        email: z.string().trim().email().optional(),
-        notes: z.string().trim().optional(),
-      }),
-      body,
-    );
-    const fm = await this.prisma.financialManager.create({ data: b });
-    await this.audit.log(user, 'financial_manager.created', 'FinancialManager', fm.id, { after: fm });
-    return fm;
-  }
-
-  @Get(':id')
-  async get(@CurrentUser() user: AuthUser, @Param('id') id: string, @Query() query: unknown) {
-    this.access.requireFinanceView(user);
-    const q = parse(zPage.extend({ pageSize: z.coerce.number().int().min(1).max(500).default(100) }), query);
-    const fm = await this.prisma.financialManager.findUnique({ where: { id } });
-    if (!fm) throw new NotFoundException('Financial Manager not found');
-    const where: Prisma.BankAccountWhereInput = {
-      AND: [
-        this.access.bankWhere(user),
-        { financialManagerId: id },
-        q.q
-          ? {
-              OR: [
-                { bankName: { contains: q.q, mode: 'insensitive' } },
-                { investor: { fullName: { contains: q.q, mode: 'insensitive' } } },
-                { investor: { code: { contains: q.q, mode: 'insensitive' } } },
-              ],
-            }
-          : {},
-      ],
-    };
-    const [banks, totalBanks, totalPos] = await Promise.all([
-      this.prisma.bankAccount.findMany({
-        where,
-        orderBy: [{ bankName: 'asc' }, { createdAt: 'asc' }],
-        include: { investor: { select: { id: true, code: true, fullName: true } } },
-        ...paginate(q.page, q.pageSize),
-      }),
-      this.prisma.bankAccount.count({ where }),
-      this.finance.totals({ AND: [this.access.bankWhere(user), { financialManagerId: id }] }),
-    ]);
-    const pos = await this.finance.positions({ id: { in: banks.map((b) => b.id) } });
-    // Bank-name groups (e.g. all SBI accounts) for the expandable view.
-    const allBanks = await this.prisma.bankAccount.findMany({ where: { AND: [this.access.bankWhere(user), { financialManagerId: id }] }, select: { id: true, bankName: true } });
-    const allPos = await this.finance.positions({ id: { in: allBanks.map((b) => b.id) } });
-    const groups = new Map<string, string[]>();
-    for (const b of allBanks) groups.set(b.bankName, [...(groups.get(b.bankName) ?? []), b.id]);
-    const byBankName = [...groups.entries()]
-      .map(([bankName, ids]) => ({ bankName, accounts: ids.length, position: sumPositions(ids.map((i) => allPos.get(i)!)) }))
-      .sort((a, b) => b.position.ledgerBalance - a.position.ledgerBalance);
-    return {
-      ...fm,
-      position: totalPos,
-      byBankName,
-      banks: { items: banks.map((b) => ({ ...b, position: pos.get(b.id) })), total: totalBanks, page: q.page, pageSize: q.pageSize },
-    };
-  }
-
-  @Patch(':id')
-  @Roles('SUPER_ADMIN')
-  async update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
-    const b = parse(
-      z.object({
-        name: z.string().trim().min(2).optional(),
-        phone: z.string().trim().nullable().optional(),
-        email: z.string().trim().email().nullable().optional(),
-        notes: z.string().trim().nullable().optional(),
-        isActive: z.boolean().optional(),
-      }),
-      body,
-    );
-    const before = await this.prisma.financialManager.findUniqueOrThrow({ where: { id } });
-    const after = await this.prisma.financialManager.update({ where: { id }, data: b });
-    await this.audit.log(user, 'financial_manager.updated', 'FinancialManager', id, { before, after });
-    return after;
-  }
-
-  /** Put existing investor bank accounts under this Financial Manager's oversight. */
-  @Post(':id/banks')
-  @Roles('SUPER_ADMIN')
-  async attachBanks(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
-    const b = parse(z.object({ bankAccountIds: z.array(z.string()).min(1).max(1000) }), body);
-    await this.prisma.financialManager.findUniqueOrThrow({ where: { id } });
-    const r = await this.prisma.bankAccount.updateMany({ where: { id: { in: b.bankAccountIds } }, data: { financialManagerId: id } });
-    await this.audit.log(user, 'financial_manager.banks_attached', 'FinancialManager', id, { after: b });
-    return { attached: r.count };
-  }
-}
 
 @Controller('finance')
 export class FinanceController {
@@ -163,11 +41,10 @@ export class FinanceController {
   @Get('banks')
   async banks(@CurrentUser() user: AuthUser, @Query() query: unknown) {
     this.access.requireFinanceView(user);
-    const q = parse(zPage.extend({ financialManagerId: z.string().optional(), investorId: z.string().optional() }), query);
+    const q = parse(zPage.extend({ investorId: z.string().optional() }), query);
     const where: Prisma.BankAccountWhereInput = {
       AND: [
         this.access.bankWhere(user),
-        q.financialManagerId ? { financialManagerId: q.financialManagerId } : {},
         q.investorId ? { investorId: q.investorId } : {},
         q.q
           ? {
@@ -184,7 +61,7 @@ export class FinanceController {
     const [items, total] = await Promise.all([
       this.prisma.bankAccount.findMany({
         where,
-        include: { investor: { select: { id: true, code: true, fullName: true } }, financialManager: { select: { id: true, name: true } } },
+        include: { investor: { select: { id: true, code: true, fullName: true } } },
         orderBy: { createdAt: 'asc' },
         ...paginate(q.page, q.pageSize),
       }),
@@ -307,7 +184,6 @@ export class FinanceController {
       zPage.extend({
         type: z.enum(['OPENING_BALANCE', 'ADD_MONEY', 'DEBIT_MONEY', 'INTERNAL_TRANSFER', 'ALLOTMENT_DEBIT', 'ADJUSTMENT']).optional(),
         bankAccountId: z.string().optional(),
-        financialManagerId: z.string().optional(),
         investorId: z.string().optional(),
         from: zDate.optional(),
         to: zDate.optional(),
@@ -319,7 +195,6 @@ export class FinanceController {
         AND: [
           this.access.bankWhere(user),
           q.bankAccountId ? { id: q.bankAccountId } : {},
-          q.financialManagerId ? { financialManagerId: q.financialManagerId } : {},
           q.investorId ? { investorId: q.investorId } : {},
         ],
       },
@@ -348,7 +223,7 @@ export class FinanceController {
           entries: {
             include: {
               bankAccount: {
-                select: { id: true, bankName: true, accountMasked: true, investor: { select: { code: true, fullName: true } }, financialManager: { select: { name: true } } },
+                select: { id: true, bankName: true, accountMasked: true, investor: { select: { code: true, fullName: true } } },
               },
             },
           },

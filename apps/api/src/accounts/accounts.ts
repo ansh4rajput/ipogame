@@ -24,7 +24,6 @@ const zAccountInput = z.object({
   accountNumber: z.string().trim().regex(/^\d{9,18}$/, 'Bank account number must be 9–18 digits'),
   ifsc: z.string().trim().toUpperCase().regex(IFSC_REGEX, 'IFSC must look like SBIN0001234'),
   upiId: z.string().trim().regex(UPI_REGEX, 'Enter a valid UPI ID').optional().or(z.literal('').transform(() => undefined)),
-  financialManagerId: z.string().optional(),
   assignedManagerId: z.string().optional(),
   consentScope: z.string().trim().optional(),
 });
@@ -43,7 +42,6 @@ const IMPORT_COLUMNS = [
   'accountNumber',
   'ifsc',
   'upiId',
-  'financialManager',
   'assignedManagerEmail',
 ];
 
@@ -61,7 +59,7 @@ export class AccountsController {
       zPage.extend({
         status: z.enum(['ACTIVE', 'FROZEN', 'SUSPENDED', 'CLOSED']).optional(),
         managerId: z.string().optional(),
-        financialManagerId: z.string().optional(),
+        upi: z.enum(['own', 'shared', 'missing']).optional(),
         hasOpenTickets: z.coerce.boolean().optional(),
         sort: z.enum(['name', 'updated', 'code']).default('code'),
       }),
@@ -72,7 +70,9 @@ export class AccountsController {
         this.access.investorWhere(user),
         q.status ? { status: q.status } : {},
         q.managerId && isAdmin(user) ? { assignedManagerId: q.managerId } : {},
-        q.financialManagerId ? { bankAccounts: { some: { financialManagerId: q.financialManagerId } } } : {},
+        q.upi === 'own' ? { bankAccounts: { some: { isPrimary: true, upiId: { not: null } } } } : {},
+        q.upi === 'shared' ? { bankAccounts: { some: { isPrimary: true, upiId: null, sharedUpiId: { not: null } } } } : {},
+        q.upi === 'missing' ? { bankAccounts: { some: { isPrimary: true, upiId: null, sharedUpiId: null } } } : {},
         q.hasOpenTickets ? { tickets: { some: { status: { in: ['OPEN', 'IN_PROGRESS', 'AWAITING_INFORMATION'] } } } } : {},
         q.q
           ? {
@@ -96,7 +96,7 @@ export class AccountsController {
         ...paginate(q.page, q.pageSize),
         include: {
           demat: true,
-          bankAccounts: { where: { isPrimary: true }, select: { bankName: true, accountMasked: true, upiId: true } },
+          bankAccounts: { where: { isPrimary: true }, select: { bankName: true, accountMasked: true, upiId: true, sharedUpi: { select: { upiId: true } } } },
           assignedManager: { select: { id: true, name: true } },
           _count: {
             select: {
@@ -137,7 +137,7 @@ export class AccountsController {
     return {
       columns: IMPORT_COLUMNS,
       example: [
-        'Asha Patel,ABCDE1234F,9876543210,asha@example.test,1990-05-14,Ahmedabad,Angel One,A123456,State Bank of India,123456789012,SBIN0001234,asha@oksbi,Financial Manager A,manager@example.test',
+        'Asha Patel,ABCDE1234F,9876543210,asha@example.test,1990-05-14,Ahmedabad,Angel One,A123456,State Bank of India,123456789012,SBIN0001234,asha@oksbi,manager@example.test',
       ],
     };
   }
@@ -210,7 +210,7 @@ export class AccountsController {
       where: { id },
       include: {
         demat: true,
-        bankAccounts: { include: { financialManager: { select: { id: true, name: true } } } },
+        bankAccounts: { include: { sharedUpi: { select: { id: true, upiId: true, label: true } } } },
         assignedManager: { select: { id: true, name: true } },
         tickets: {
           where: { status: { in: ['OPEN', 'IN_PROGRESS', 'AWAITING_INFORMATION'] } },
@@ -249,7 +249,6 @@ export class AccountsController {
             bankName: z.string().trim().optional(),
             ifsc: z.string().trim().toUpperCase().regex(IFSC_REGEX).optional(),
             upiId: z.string().trim().regex(UPI_REGEX).nullable().optional(),
-            financialManagerId: z.string().nullable().optional(),
           })
           .optional(),
       }),
@@ -272,7 +271,11 @@ export class AccountsController {
       if (demat) await tx.dematAccount.update({ where: { investorId: id }, data: demat });
       if (bank) {
         const { id: bankId, ...bankData } = bank;
-        const r = await tx.bankAccount.updateMany({ where: { id: bankId, investorId: id }, data: bankData });
+        const r = await tx.bankAccount.updateMany({
+          where: { id: bankId, investorId: id },
+          // Saving the holder's own UPI ID replaces any shared default placeholder.
+          data: { ...bankData, ...(bankData.upiId ? { sharedUpiId: null } : {}) },
+        });
         if (r.count === 0) throw new BadRequestException('Bank account does not belong to this investor');
       }
     });
@@ -290,7 +293,6 @@ export class AccountsController {
         accountNumber: z.string().trim().regex(/^\d{9,18}$/),
         ifsc: z.string().trim().toUpperCase().regex(IFSC_REGEX),
         upiId: z.string().trim().regex(UPI_REGEX).optional(),
-        financialManagerId: z.string().optional(),
         isPrimary: z.boolean().default(false),
       }),
       body,
@@ -304,7 +306,6 @@ export class AccountsController {
           accountMasked: maskAccountNumber(b.accountNumber),
           ifsc: b.ifsc,
           upiId: b.upiId,
-          financialManagerId: b.financialManagerId,
           isPrimary: b.isPrimary,
         },
       });
@@ -387,7 +388,6 @@ export class AccountsController {
             accountMasked: maskAccountNumber(input.accountNumber),
             ifsc: input.ifsc,
             upiId: input.upiId,
-            financialManagerId: input.financialManagerId,
             isPrimary: true,
           },
         },
@@ -430,23 +430,16 @@ export class AccountsController {
     if (missing.length) throw new BadRequestException(`Missing required columns: ${missing.join(', ')}`);
     if (rows.length > 5000) throw new BadRequestException('A single import can contain at most 5,000 rows');
 
-    const [fms, managers] = await Promise.all([
-      this.prisma.financialManager.findMany({ select: { id: true, name: true } }),
-      this.prisma.user.findMany({ where: { status: 'ACTIVE' }, select: { id: true, email: true } }),
-    ]);
-    const fmByName = new Map(fms.map((f) => [f.name.toLowerCase(), f.id]));
+    const managers = await this.prisma.user.findMany({ where: { status: 'ACTIVE' }, select: { id: true, email: true } });
     const mgrByEmail = new Map(managers.map((m) => [m.email.toLowerCase(), m.id]));
 
     const parsed = rows.map((r, idx) => {
       const errors: string[] = [];
-      const fmName = r.financialManager?.toLowerCase();
       const mgrEmail = r.assignedManagerEmail?.toLowerCase();
-      if (fmName && !fmByName.has(fmName)) errors.push(`Unknown Financial Manager "${r.financialManager}"`);
       if (mgrEmail && !mgrByEmail.has(mgrEmail)) errors.push(`Unknown employee "${r.assignedManagerEmail}"`);
       const res = zAccountInput.safeParse({
         ...r,
         broker: r.broker || 'Angel One',
-        financialManagerId: fmName ? fmByName.get(fmName) : undefined,
         assignedManagerId: isAdmin(user) ? (mgrEmail ? mgrByEmail.get(mgrEmail) : undefined) : user.id,
       });
       if (!res.success) errors.push(...res.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));

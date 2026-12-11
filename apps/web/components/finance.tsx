@@ -12,15 +12,14 @@ export interface BankOpt {
   accountMasked: string;
   investorId: string;
   investor: { id: string; code: string; fullName: string };
-  financialManager: { id: string; name: string } | null;
   position: { ledgerBalance: number; available: number; confirmedBlock: number; pendingBlock: number };
 }
 
 /** Searchable bank-account picker showing the current available balance. */
-export function BankPicker({ value, onChange, financialManagerId, investorId, label: l = 'Bank account' }: { value: BankOpt | null; onChange: (b: BankOpt | null) => void; financialManagerId?: string; investorId?: string; label?: string }) {
+export function BankPicker({ value, onChange, investorId, label: l = 'Bank account' }: { value: BankOpt | null; onChange: (b: BankOpt | null) => void; investorId?: string; label?: string }) {
   const [q, setQ] = useState('');
   const dq = useDebounced(q);
-  const { data } = useApi<{ items: BankOpt[] }>('/finance/banks', { q: dq, financialManagerId, investorId, pageSize: 20 });
+  const { data } = useApi<{ items: BankOpt[] }>('/finance/banks', { q: dq, investorId, pageSize: 20 });
   if (value) {
     return (
       <Field label={l}>

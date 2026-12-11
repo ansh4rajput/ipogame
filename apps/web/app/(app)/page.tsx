@@ -19,6 +19,7 @@ interface Summary {
   financialManagers: number | null;
   bankAccounts: number;
   recentDiscrepancies: number;
+  onSharedDefaultUpi: number;
 }
 interface IpoRow { id: string; name: string; status: string; openDate: string; applications: number; allotments: number; allotmentRate: number | null; rejected: number; confirmedBlockedPaise: number }
 interface Manager { id: string; name: string; assigned: number; active: number; applications: number; pendingMandates: number; allotments: number; openTickets: number; pendingCorrections: number }
@@ -53,12 +54,13 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <Kpi label="Individual accounts" value={num(d.accounts.total)} hint={`${num(d.accounts.byStatus.ACTIVE ?? 0)} active`} />
         <Kpi label="Active applications" value={num(d.activeApplications)} />
         <Kpi label="Allotments" value={num(d.allotments)} hint={`${num(d.totalAllottedShares)} shares`} />
         <Kpi label="Holdings value" value={formatINRCompact(d.holdingsValuePaise)} hint="Indicative" />
         <Kpi label="Unresolved tickets" value={num(d.unresolvedTickets)} tone={d.unresolvedTickets ? 'alert' : undefined} />
+        <Kpi label="On shared default UPI" value={num(d.onSharedDefaultUpi)} hint="Need their own UPI ID before applying" tone={d.onSharedDefaultUpi ? 'alert' : undefined} />
         <Kpi label={isAdmin ? 'Discrepancies (30d)' : 'Pending corrections'} value={num(isAdmin ? d.recentDiscrepancies : d.pendingCorrections)} tone={(isAdmin ? d.recentDiscrepancies : d.pendingCorrections) ? 'alert' : undefined} />
       </div>
 

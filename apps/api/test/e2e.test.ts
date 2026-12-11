@@ -311,3 +311,59 @@ describe('deactivation', () => {
   });
 });
 
+
+describe('Financial Managers own bank accounts (separate from individuals)', () => {
+  it('FM funds move independently of individuals\' balances', async () => {
+    const before = (await call(admin, '/financial-managers')).data;
+    const fm = before.items[0];
+    const bank = fm.bankAccounts[0];
+    const add = await call(admin, '/financial-managers/funds/add', { bankId: bank.id, amount: '2,50,000', note: 'test funds' });
+    expect(add.status).toBe(201);
+    const after = (await call(admin, '/financial-managers')).data;
+    expect(after.items[0].totalPaise - fm.totalPaise).toBe(250000_00);
+    expect(after.individuals.ledgerBalance).toBe(before.individuals.ledgerBalance); // untouched
+  });
+  it('FM transfer keeps the total; overdrawing is refused; banks can be added', async () => {
+    const d = (await call(admin, '/financial-managers')).data;
+    const fm = d.items[0];
+    const [a, b] = fm.bankAccounts;
+    const t = await call(admin, '/financial-managers/funds/transfer', { fromBankId: a.id, toBankId: b.id, amount: 1000, note: 'move' });
+    expect(t.status).toBe(201);
+    expect((await call(admin, `/financial-managers/${fm.id}`)).data.totalPaise).toBe(fm.totalPaise);
+    const over = await call(admin, '/financial-managers/funds/debit', { bankId: a.id, amount: a.balancePaise / 100 + 1000, recipient: 'x', purpose: 'too much' });
+    expect(over.status).toBe(409);
+    const nb = await call(admin, `/financial-managers/${fm.id}/banks`, { bankName: 'HDFC Bank', nickname: 'HDFC', accountNumber: '123456789012' });
+    expect(nb.status).toBe(201);
+    expect(nb.data.accountMasked).toBe('XXXXXXXX9012');
+  });
+  it('managers without finance rights cannot see Financial Managers', async () => {
+    expect((await call(m2, '/financial-managers')).status).toBe(403);
+  });
+});
+
+describe('shared default UPI IDs', () => {
+  it('assigned only to accounts without their own UPI; applications are held until their own is saved', async () => {
+    const defaults = (await call(admin, '/default-upis')).data.items;
+    expect(defaults.length).toBeGreaterThan(0);
+    const missing = (await call(admin, '/accounts?upi=missing&status=ACTIVE&pageSize=50')).data.items as any[];
+    const own = (await call(admin, '/accounts?upi=own&status=ACTIVE&pageSize=1')).data.items as any[];
+    const target = missing.find((x) => x.verificationStatus === 'VERIFIED') ?? missing[0];
+    const r = await call(admin, `/default-upis/${defaults[0].id}/assign`, { investorIds: [target.id, own[0].id] });
+    expect(r.data).toEqual({ assigned: 1, skippedWithOwnUpi: 1 });
+    expect((await call(m1, `/default-upis/${defaults[0].id}/assign`, { investorIds: [target.id] })).status).toBe(403);
+
+    const ipo = (await call(admin, '/ipos?status=OPEN&pageSize=1')).data.items[0];
+    const draft = await call(admin, '/applications/draft', { ipoId: ipo.id, investorId: target.id, lots: 1 });
+    expect(draft.data.application.bidStatus).toBe('DRAFT');
+    expect(draft.data.issues.join(' ')).toMatch(/shared default UPI/);
+    expect((await call(admin, `/applications/${draft.data.application.id}/status-events`, { kind: 'BID', toStatus: 'PREPARED' })).status).toBe(400);
+
+    const detail = (await call(admin, `/accounts/${target.id}`)).data;
+    const primary = detail.bankAccounts.find((b: any) => b.isPrimary);
+    await call(admin, `/accounts/${target.id}`, { bank: { id: primary.id, upiId: 'holder.own@oksbi' } }, 'PATCH');
+    const after = (await call(admin, `/accounts/${target.id}`)).data.bankAccounts.find((b: any) => b.isPrimary);
+    expect(after.sharedUpi).toBeNull();
+    const rv = await call(admin, `/applications/${draft.data.application.id}/revalidate`, {});
+    if (detail.verificationStatus === 'VERIFIED' && detail.consentScope) expect(rv.data.bidStatus).toBe('PREPARED');
+  });
+});

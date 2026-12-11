@@ -9,7 +9,7 @@ import { formatINR } from '@/lib/format';
 import { Button, Card, ErrorBox, Field, Input, Kpi, Loading, Notice, PageHeader, Pagination, SearchBox, Select, Status } from '@/components/ui';
 
 interface Ipo { id: string; name: string; status: string; lotSize: number; priceBandLowPaise: number; priceBandHighPaise: number }
-interface Acc { id: string; code: string; fullName: string; status: string; verificationStatus: string; bankAccounts: { upiId: string | null }[]; _count: { applications: number } }
+interface Acc { id: string; code: string; fullName: string; status: string; verificationStatus: string; bankAccounts: { upiId: string | null; sharedUpi?: { upiId: string } | null }[]; _count: { applications: number } }
 interface BatchResult {
   batch: { id: string; code: string };
   summary: { requested: number; prepared: number; heldForReview: number; skippedExisting: number };
@@ -103,7 +103,7 @@ function Inner() {
                   <td><input type="checkbox" aria-label={`Select ${a.fullName}`} checked={sel.has(a.id)} onChange={() => { const n = new Map(sel); if (n.has(a.id)) n.delete(a.id); else n.set(a.id, a); setSel(n); }} /></td>
                   <td>{a.fullName}<div className="text-[11px] text-muted">{a.code}</div></td>
                   <td><Status value={a.verificationStatus} /></td>
-                  <td className="text-xs">{a.bankAccounts[0]?.upiId ?? <span className="text-alert">Missing</span>}</td>
+                  <td className="text-xs">{a.bankAccounts[0]?.upiId ?? (a.bankAccounts[0]?.sharedUpi ? <Status value="PENDING" text="Shared default · will be held" /> : <span className="text-alert">Missing</span>)}</td>
                   <td className="num">{a._count.applications}</td>
                 </tr>
               ))}</tbody>

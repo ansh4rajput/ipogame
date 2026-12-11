@@ -10,18 +10,17 @@ import { Button, Card, ErrorBox, Field, Input, Notice, PageHeader, Select, Texta
 const EMPTY = {
   fullName: '', pan: '', mobile: '', email: '', dateOfBirth: '', address: '',
   broker: 'Angel One', clientId: '', bankName: '', accountNumber: '', ifsc: '', upiId: '',
-  financialManagerId: '', assignedManagerId: '', consentScope: 'Account holder authorises preparation and tracking of own IPO applications',
+  assignedManagerId: '', consentScope: 'Account holder authorises preparation and tracking of own IPO applications',
 };
 
 export default function NewAccountPage() {
   const router = useRouter();
-  const { isAdmin, user } = useAuth();
+  const { isAdmin } = useAuth();
   const [f, setF] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const users = useApi<{ id: string; name: string; status: string }[]>(isAdmin ? '/users' : null);
-  const fms = useApi<{ items: { id: string; name: string }[] }>(user?.canViewFinance ? '/financial-managers' : null);
   const set = (k: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
@@ -70,9 +69,6 @@ export default function NewAccountPage() {
           <Field label="Account number *" error={errors.accountNumber}><Input value={f.accountNumber} onChange={set('accountNumber')} inputMode="numeric" required /></Field>
           <Field label="IFSC *" error={errors.ifsc}><Input value={f.ifsc} onChange={set('ifsc')} className="uppercase" maxLength={11} required /></Field>
           <Field label="UPI ID (holder's own)" error={errors.upiId} hint="Needed for IPO applications"><Input value={f.upiId} onChange={set('upiId')} /></Field>
-          {fms.data && (
-            <Field label="Financial Manager"><Select value={f.financialManagerId} onChange={set('financialManagerId')} placeholder="None" options={fms.data.items.map((x) => ({ value: x.id, label: x.name }))} /></Field>
-          )}
         </div>
       </Card>
       <Card title="Management and authorisation">

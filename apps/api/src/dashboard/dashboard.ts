@@ -21,7 +21,7 @@ export class DashboardController {
   async summary(@CurrentUser() user: AuthUser) {
     const inv = this.access.investorWhere(user);
     const app = this.access.applicationWhere(user);
-    const [accounts, activeApps, allotments, tickets, sharesAgg, pendingCorrections, fmCount, bankCount, discrepancies] = await Promise.all([
+    const [accounts, activeApps, allotments, tickets, sharesAgg, pendingCorrections, fmCount, bankCount, discrepancies, sharedUpi] = await Promise.all([
       this.prisma.investor.groupBy({ by: ['status'], where: inv, _count: true }),
       this.prisma.ipoApplication.count({ where: { ...app, bidStatus: { in: [...ACTIVE_BIDS] }, allotmentStatus: 'AWAITING_RESULT' } }),
       this.prisma.allotment.count({ where: { application: app, allottedQty: { gt: 0 } } }),
@@ -31,6 +31,7 @@ export class DashboardController {
       isAdmin(user) ? this.prisma.financialManager.count({ where: { isActive: true } }) : Promise.resolve(null),
       this.prisma.bankAccount.count({ where: this.access.bankWhere(user) }),
       this.prisma.reconciliation.count({ where: { bankAccount: this.access.bankWhere(user), differencePaise: { not: 0 }, createdAt: { gte: new Date(Date.now() - 30 * 86400_000) } } }),
+      this.prisma.investor.count({ where: { ...inv, bankAccounts: { some: { isPrimary: true, upiId: null, sharedUpiId: { not: null } } } } }),
     ]);
     const byStatus = Object.fromEntries(accounts.map((a) => [a.status, a._count]));
     const holdingsValue = await this.holdingsValue(user);
@@ -61,6 +62,7 @@ export class DashboardController {
       financialManagers: fmCount,
       bankAccounts: bankCount,
       recentDiscrepancies: discrepancies,
+      onSharedDefaultUpi: sharedUpi,
     };
   }
 

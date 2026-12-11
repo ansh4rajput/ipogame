@@ -70,7 +70,13 @@ export class ApplicationsService {
     if (!bank) issues.push(bankAccountId ? 'Bank account does not belong to this applicant' : 'No active primary bank account');
     else {
       if (!bank.isActive) issues.push('Bank account is inactive');
-      if (!bank.upiId) issues.push("Applicant's own UPI ID is missing");
+      if (!bank.upiId) {
+        issues.push(
+          bank.sharedUpiId
+            ? "Uses a shared default UPI ID. Save the account holder's own UPI ID before applying"
+            : "Applicant's own UPI ID is missing",
+        );
+      }
     }
     if (amountPaise > 2_00_000 * 100) issues.push(`Amount ${formatINR(amountPaise)} exceeds the ₹2,00,000 retail limit`);
     return { issues, inv, ipo, bank };
@@ -171,9 +177,10 @@ export class ApplicationsService {
         const to = input.toStatus as BidStatus;
         from = app.bidStatus;
         if (!BID_FLOW[app.bidStatus]?.includes(to)) throw new ConflictException(`Bid cannot move from ${from} to ${to}`);
-        if (to === 'PREPARED') {
+        // Re-check before preparing or submitting: e.g. a shared default UPI assigned later holds it.
+        if (to === 'PREPARED' || to === 'SUBMITTED') {
           const { issues } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise));
-          if (issues.length) throw new BadRequestException({ message: 'Application still fails checks', errors: issues });
+          if (issues.length) throw new BadRequestException({ message: `Held for review: ${issues.join('; ')}`, errors: issues });
         }
         await tx.ipoApplication.update({ where: { id: app.id }, data: { bidStatus: to, externalRef: input.externalRef ?? app.externalRef } });
         if (to === 'REJECTED' || to === 'CANCELLED') await this.unwindBlock(tx, app.fundBlock?.id);
@@ -187,8 +194,10 @@ export class ApplicationsService {
         from = app.mandateStatus;
         if (!MANDATE_FLOW[app.mandateStatus]?.includes(to)) throw new ConflictException(`Mandate cannot move from ${from} to ${to}`);
         if (to === 'DEBITED') throw new BadRequestException('Use "confirm allotment debit" to record a debit');
-        if (app.bidStatus === 'DRAFT' || app.bidStatus === 'PREPARED') {
-          if (to === 'PENDING_APPROVAL' && app.bidStatus === 'DRAFT') throw new BadRequestException('Application has not passed checks');
+        if (to === 'PENDING_APPROVAL') {
+          if (app.bidStatus === 'DRAFT') throw new BadRequestException('Application has not passed checks');
+          const { issues } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise));
+          if (issues.length) throw new BadRequestException({ message: `Held for review: ${issues.join('; ')}`, errors: issues });
         }
         await this.applyMandateBlock(tx, app.id, app.bankAccountId, Number(app.amountPaise), app.fundBlock, to);
         await tx.ipoApplication.update({ where: { id: app.id }, data: { mandateStatus: to } });

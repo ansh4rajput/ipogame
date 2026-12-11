@@ -135,9 +135,7 @@ export class ReportsController {
   // ─────────── report definitions ───────────
 
   private buildDefs(): ReportDef[] {
-    const bankScope = (u: AuthUser, f: Filters): Prisma.BankAccountWhereInput => ({
-      AND: [this.access.bankWhere(u), f.financialManagerId ? { financialManagerId: f.financialManagerId } : {}],
-    });
+    const bankScope = (u: AuthUser, _f: Filters): Prisma.BankAccountWhereInput => this.access.bankWhere(u);
     const dateRange = (f: Filters) => (f.from || f.to ? { gte: f.from, lte: f.to } : undefined);
 
     const ledgerReport = (types: Prisma.LedgerTransactionWhereInput['type']) => async (u: AuthUser, f: Filters): Promise<Table> => {
@@ -146,7 +144,7 @@ export class ReportsController {
         orderBy: { txnDate: 'desc' },
         take: MAX_ROWS,
         include: {
-          entries: { include: { bankAccount: { select: { bankName: true, accountMasked: true, investor: { select: { code: true, fullName: true } }, financialManager: { select: { name: true } } } } } },
+          entries: { include: { bankAccount: { select: { bankName: true, accountMasked: true, investor: { select: { code: true, fullName: true } } } } } },
           createdBy: { select: { name: true } },
         },
       });
@@ -157,14 +155,14 @@ export class ReportsController {
           total += Number(e.amountPaise);
           rows.push([
             t.code, d(t.txnDate), t.type, e.bankAccount.investor.code, e.bankAccount.investor.fullName,
-            `${e.bankAccount.bankName} ${e.bankAccount.accountMasked}`, e.bankAccount.financialManager?.name ?? '',
+            `${e.bankAccount.bankName} ${e.bankAccount.accountMasked}`,
             Number(e.amountPaise) / 100, t.recipient ?? '', t.category ?? '', t.note ?? '', t.reference ?? '', t.createdBy.name,
           ]);
         }
       return {
-        headers: ['Txn', 'Date', 'Type', 'Account', 'Holder', 'Bank', 'Financial Manager', 'Amount (₹)', 'Recipient', 'Category', 'Note', 'Reference', 'Entered by'],
+        headers: ['Txn', 'Date', 'Type', 'Account', 'Holder', 'Bank', 'Amount (₹)', 'Recipient', 'Category', 'Note', 'Reference', 'Entered by'],
         rows,
-        totals: ['Total', '', '', '', '', '', '', total / 100, '', '', '', '', ''],
+        totals: ['Total', '', '', '', '', '', total / 100, '', '', '', '', ''],
       };
     };
 
@@ -185,41 +183,39 @@ export class ReportsController {
 
     return [
       {
-        id: 'FIN-01', group: 'Financial', title: 'Total funding provided', finance: true,
-        run: async (u, f) => {
-          const fms = await this.prisma.financialManager.findMany({ orderBy: { name: 'asc' } });
+        id: 'FIN-01', group: 'Financial', title: 'Total funding provided (Financial Managers)', finance: true,
+        run: async (_u, f) => {
+          const fms = await this.prisma.financialManager.findMany({ where: f.financialManagerId ? { id: f.financialManagerId } : {}, orderBy: { name: 'asc' } });
           const rows: Cell[][] = [];
           let total = 0;
           for (const fm of fms) {
-            const agg = await this.prisma.ledgerEntry.aggregate({
-              where: { amountPaise: { gt: 0 }, bankAccount: { AND: [this.access.bankWhere(u), { financialManagerId: fm.id }] }, transaction: { type: { in: ['ADD_MONEY', 'OPENING_BALANCE'] }, txnDate: dateRange(f), reversedBy: null } },
+            const agg = await this.prisma.fmLedgerEntry.aggregate({
+              where: { amountPaise: { gt: 0 }, financialBankAccount: { financialManagerId: fm.id }, transaction: { type: 'ADD_MONEY', txnDate: dateRange(f), reversedBy: null } },
               _sum: { amountPaise: true },
-              _count: true,
+              _count: { _all: true },
             });
-            const amt = Number(agg._sum.amountPaise ?? 0);
+            const amt = Number(agg._sum?.amountPaise ?? 0);
             total += amt;
-            rows.push([fm.name, agg._count, amt / 100]);
+            rows.push([fm.name, agg._count?._all ?? 0, amt / 100]);
           }
           return { headers: ['Financial Manager', 'Entries', 'Funds added (₹)'], rows, totals: ['Total', '', total / 100] };
         },
       },
       {
-        id: 'FIN-02', group: 'Financial', title: 'Financial Manager-wise balances', finance: true,
-        run: async (u) => {
-          const fms = await this.prisma.financialManager.findMany({ orderBy: { name: 'asc' } });
-          const all = [];
-          const rows: Cell[][] = [];
-          for (const fm of fms) {
-            const p = await this.finance.totals({ AND: [this.access.bankWhere(u), { financialManagerId: fm.id }] });
-            const banks = await this.prisma.bankAccount.count({ where: { AND: [this.access.bankWhere(u), { financialManagerId: fm.id }] } });
-            all.push(p);
-            rows.push([fm.name, banks, p.ledgerBalance / 100, p.pendingBlock / 100, p.confirmedBlock / 100, p.available / 100, p.projectedAvailable / 100]);
-          }
-          const t = sumPositions(all);
+        id: 'FIN-02', group: 'Financial', title: 'Financial Manager bank balances', finance: true,
+        run: async (_u, f) => {
+          const banks = await this.prisma.financialBankAccount.findMany({
+            where: f.financialManagerId ? { financialManagerId: f.financialManagerId } : {},
+            include: { financialManager: { select: { name: true } } },
+            orderBy: [{ financialManager: { name: 'asc' } }, { createdAt: 'asc' }],
+          });
+          const sums = await this.prisma.fmLedgerEntry.groupBy({ by: ['financialBankAccountId'], _sum: { amountPaise: true } });
+          const bal = new Map(sums.map((x) => [x.financialBankAccountId, Number(x._sum.amountPaise ?? 0)]));
+          const total = banks.reduce((t, b) => t + (bal.get(b.id) ?? 0), 0);
           return {
-            headers: ['Financial Manager', 'Bank accounts', 'Ledger balance (₹)', 'Pending blocks (₹)', 'Confirmed blocks (₹)', 'Available (₹)', 'Projected available (₹)'],
-            rows,
-            totals: ['Total', '', t.ledgerBalance / 100, t.pendingBlock / 100, t.confirmedBlock / 100, t.available / 100, t.projectedAvailable / 100],
+            headers: ['Financial Manager', 'Bank', 'Nickname', 'Account no.', 'Status', 'Balance (₹)'],
+            rows: banks.map((b) => [b.financialManager.name, b.bankName, b.nickname ?? '', b.accountMasked, b.isActive ? 'Active' : 'Closed', (bal.get(b.id) ?? 0) / 100]),
+            totals: ['Total', '', '', '', '', total / 100],
           };
         },
       },
@@ -228,16 +224,17 @@ export class ReportsController {
         run: async (u, f) => {
           const banks = await this.prisma.bankAccount.findMany({
             where: bankScope(u, f),
-            include: { investor: { select: { code: true, fullName: true } }, financialManager: { select: { name: true } } },
+            include: { investor: { select: { code: true, fullName: true } }, sharedUpi: { select: { upiId: true } } },
             orderBy: { createdAt: 'asc' },
           });
           const pos = await this.finance.positions({ id: { in: banks.map((b) => b.id) } });
           const t = sumPositions([...pos.values()]);
           return {
-            headers: ['Account', 'Holder', 'Bank', 'Account no.', 'IFSC', 'Financial Manager', 'Ledger balance (₹)', 'Confirmed blocks (₹)', 'Available (₹)'],
+            headers: ['Account', 'Holder', 'Bank', 'Account no.', 'IFSC', 'UPI ID', 'Ledger balance (₹)', 'Confirmed blocks (₹)', 'Available (₹)'],
             rows: banks.map((b) => {
               const p = pos.get(b.id)!;
-              return [b.investor.code, b.investor.fullName, b.bankName, b.accountMasked, b.ifsc, b.financialManager?.name ?? '', p.ledgerBalance / 100, p.confirmedBlock / 100, p.available / 100];
+              const upi = b.upiId ?? (b.sharedUpi ? `${b.sharedUpi.upiId} (shared default)` : 'Missing');
+              return [b.investor.code, b.investor.fullName, b.bankName, b.accountMasked, b.ifsc, upi, p.ledgerBalance / 100, p.confirmedBlock / 100, p.available / 100];
             }),
             totals: ['Total', '', '', '', '', '', t.ledgerBalance / 100, t.confirmedBlock / 100, t.available / 100],
           };

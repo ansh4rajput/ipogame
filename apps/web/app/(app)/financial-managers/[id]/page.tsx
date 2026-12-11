@@ -1,64 +1,122 @@
 'use client';
 
-import Link from 'next/link';
 import { use, useState } from 'react';
-import { useApi, useDebounced } from '@/lib/hooks';
-import { formatINR } from '@/lib/format';
-import { Card, ErrorBox, Kpi, Loading, PageHeader, Pagination, SearchBox } from '@/components/ui';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Plus, Undo2 } from 'lucide-react';
+import { api, Paged } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { useApi } from '@/lib/hooks';
+import { formatINR, fmtDate, label } from '@/lib/format';
+import { AddBankModal, bankLabel, Fm, FmMoneyModal } from '@/components/fm';
+import { Button, Card, Empty, ErrorBox, Field, Kpi, Loading, Modal, PageHeader, Pagination, Status, Textarea } from '@/components/ui';
 
-interface Pos { ledgerBalance: number; pendingBlock: number; confirmedBlock: number; available: number; projectedAvailable: number }
-interface Detail {
-  id: string; name: string; phone: string | null; notes: string | null; position: Pos;
-  byBankName: { bankName: string; accounts: number; position: Pos }[];
-  banks: { items: { id: string; bankName: string; accountMasked: string; ifsc: string; upiId: string | null; investor: { id: string; code: string; fullName: string }; position: Pos }[]; total: number; page: number; pageSize: number };
+interface Txn {
+  id: string; code: string; type: string; txnDate: string; category: string | null; note: string | null; recipient: string | null; reference: string | null;
+  createdBy: { name: string }; reversedBy: { code: string } | null; reverses: { code: string } | null;
+  entries: { id: string; amountPaise: number; financialBankAccount: { bankName: string; nickname: string | null; accountMasked: string; financialManager: { name: string } } }[];
 }
 
 export default function FMDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const [q, setQ] = useState('');
+  const { isAdmin, user } = useAuth();
+  const fm = useApi<Fm>(`/financial-managers/${id}`);
+  const all = useApi<{ items: Fm[] }>('/financial-managers');
   const [page, setPage] = useState(1);
-  const dq = useDebounced(q);
-  const { data, error, loading } = useApi<Detail>(`/financial-managers/${id}`, { q: dq, page, pageSize: 50 });
-  if (loading && !data) return <Loading />;
-  if (error) return <ErrorBox error={error} />;
-  const d = data!;
+  const tx = useApi<Paged<Txn>>('/financial-managers/transactions', { financialManagerId: id, page, pageSize: 50 });
+  const [mode, setMode] = useState<'add' | 'debit' | 'transfer' | null>(null);
+  const [addBank, setAddBank] = useState(false);
+  const [reverse, setReverse] = useState<Txn | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const reload = () => { fm.reload(); tx.reload(); all.reload(); };
+
+  if (fm.loading && !fm.data) return <Loading />;
+  if (fm.error) return <ErrorBox error={fm.error} />;
+  const f = fm.data!;
+
   return (
     <div className="space-y-4">
-      <PageHeader back="/financial-managers" title={d.name} subtitle={[d.phone, d.notes].filter(Boolean).join(' · ')} actions={<Link href={`/finance/transactions?financialManagerId=${id}`} className="text-sm text-primary">View transactions →</Link>} />
+      <PageHeader
+        back="/financial-managers"
+        title={f.name}
+        subtitle={[f.phone, f.notes].filter(Boolean).join(' · ') || undefined}
+        actions={user?.canEnterFinance && (
+          <>
+            <Button variant="secondary" onClick={() => setMode('add')}><ArrowDownLeft size={14} /> Add Money</Button>
+            <Button variant="secondary" onClick={() => setMode('debit')}><ArrowUpRight size={14} /> Debit</Button>
+            <Button variant="secondary" onClick={() => setMode('transfer')}><ArrowLeftRight size={14} /> Transfer</Button>
+            <Button onClick={() => setAddBank(true)}><Plus size={14} /> Add bank account</Button>
+          </>
+        )}
+      />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Bank balance" value={formatINR(d.position.ledgerBalance)} />
-        <Kpi label="Confirmed blocked" value={formatINR(d.position.confirmedBlock)} tone="primary" />
-        <Kpi label="Available" value={formatINR(d.position.available)} tone="teal" />
-        <Kpi label="Pending mandates" value={formatINR(d.position.pendingBlock)} />
+        <Kpi label="Total funds" value={formatINR(f.totalPaise)} tone="teal" />
+        <Kpi label="Bank accounts" value={f.bankAccounts.filter((b) => b.isActive).length} />
       </div>
-      <Card title="By bank" pad={false}>
+      <Card title="Bank accounts" pad={false}>
         <table className="tbl">
-          <thead><tr><th>Bank</th><th className="num">Accounts</th><th className="num">Balance</th><th className="num">Blocked</th><th className="num">Available</th></tr></thead>
-          <tbody>{d.byBankName.map((b) => <tr key={b.bankName}><td>{b.bankName}</td><td className="num">{b.accounts}</td><td className="num">{formatINR(b.position.ledgerBalance)}</td><td className="num">{formatINR(b.position.confirmedBlock)}</td><td className="num">{formatINR(b.position.available)}</td></tr>)}</tbody>
+          <thead><tr><th>Name</th><th>Bank</th><th>Account</th><th>IFSC</th><th>Status</th><th className="num">Balance</th><th></th></tr></thead>
+          <tbody>
+            {f.bankAccounts.map((b) => (
+              <tr key={b.id}>
+                <td className="font-medium">{b.nickname || b.bankName}</td>
+                <td>{b.bankName}</td>
+                <td>{b.accountMasked}</td>
+                <td>{b.ifsc ?? '—'}</td>
+                <td><Status value={b.isActive ? 'ACTIVE' : 'CLOSED'} text={b.isActive ? 'Active' : 'Closed'} /></td>
+                <td className="num font-semibold">{formatINR(b.balancePaise)}</td>
+                <td className="text-right">
+                  {user?.canEnterFinance && b.isActive && (
+                    <Button size="sm" variant="ghost" onClick={() => { if (confirm(`Close ${bankLabel(b)}? It must have a zero balance.`)) api(`/financial-managers/banks/${b.id}`, { method: 'PATCH', body: { isActive: false } }).then(reload).catch((e) => setErr(e.message)); }}>Close</Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {!f.bankAccounts.length && <tr><td colSpan={7}><Empty text="No bank accounts yet. Add SBI, Mehsana, BoB or any other." /></td></tr>}
+          </tbody>
         </table>
+        <div className="p-3"><ErrorBox error={err} /></div>
       </Card>
-      <Card title="Individual bank accounts" pad={false} actions={<SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Holder, code or bank" />}>
-        <div className="overflow-x-auto">
-          <table className="tbl">
-            <thead><tr><th>Holder</th><th>Bank</th><th>Account</th><th>UPI ID</th><th className="num">Balance</th><th className="num">Pending</th><th className="num">Blocked</th><th className="num">Available</th></tr></thead>
-            <tbody>
-              {d.banks.items.map((b) => (
-                <tr key={b.id}>
-                  <td><Link className="text-primary" href={`/accounts/${b.investor.id}`}>{b.investor.fullName}</Link><div className="text-[11px] text-muted">{b.investor.code}</div></td>
-                  <td>{b.bankName}</td>
-                  <td>{b.accountMasked}</td>
-                  <td className="text-xs">{b.upiId ?? '—'}</td>
-                  <td className="num">{formatINR(b.position.ledgerBalance)}</td>
-                  <td className="num">{formatINR(b.position.pendingBlock)}</td>
-                  <td className="num">{formatINR(b.position.confirmedBlock)}</td>
-                  <td className="num font-medium">{formatINR(b.position.available)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={d.banks.page} pageSize={d.banks.pageSize} total={d.banks.total} onPage={setPage} />
+      <Card title="Transactions" pad={false}>
+        {!tx.data ? <Loading /> : !tx.data.items.length ? <Empty text="No transactions yet." /> : (
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead><tr><th>Txn</th><th>Date</th><th>Type</th><th>Bank</th><th className="num">Amount</th><th>Details</th><th>By</th><th></th></tr></thead>
+              <tbody>
+                {tx.data.items.map((t) => (
+                  <tr key={t.id} className={t.reversedBy ? 'opacity-50' : ''}>
+                    <td className="font-mono text-xs">{t.code}{t.reversedBy && <div className="text-[10px] text-alert">reversed by {t.reversedBy.code}</div>}{t.reverses && <div className="text-[10px] text-muted">reverses {t.reverses.code}</div>}</td>
+                    <td>{fmtDate(t.txnDate)}</td>
+                    <td className="text-xs">{label(t.type)}</td>
+                    <td className="text-xs">{t.entries.map((e) => <div key={e.id}>{e.financialBankAccount.financialManager.name !== f.name ? `${e.financialBankAccount.financialManager.name} · ` : ''}{bankLabel(e.financialBankAccount)}</div>)}</td>
+                    <td className="num">{t.entries.map((e) => <div key={e.id} className={e.amountPaise < 0 ? 'text-alert' : 'text-teal'}>{e.amountPaise > 0 ? '+' : ''}{formatINR(e.amountPaise)}</div>)}</td>
+                    <td className="max-w-[260px] whitespace-normal text-xs">{t.recipient && <div>To: {t.recipient}</div>}<div>{t.note}</div>{t.reference && <div className="text-muted">Ref {t.reference}</div>}</td>
+                    <td className="text-xs">{t.createdBy.name}</td>
+                    <td>{isAdmin && !t.reversedBy && !t.reverses && <button title="Reverse" className="text-muted hover:text-alert" onClick={() => setReverse(t)}><Undo2 size={14} /></button>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {tx.data && <Pagination page={tx.data.page} pageSize={tx.data.pageSize} total={tx.data.total} onPage={setPage} />}
       </Card>
+      {mode && all.data && <FmMoneyModal mode={mode} fms={all.data.items} onClose={() => setMode(null)} onDone={() => { setMode(null); reload(); }} />}
+      {addBank && <AddBankModal fm={f} onClose={() => setAddBank(false)} onDone={() => { setAddBank(false); reload(); }} />}
+      {reverse && <ReverseModal txn={reverse} onClose={() => setReverse(null)} onDone={() => { setReverse(null); reload(); }} />}
     </div>
+  );
+}
+
+function ReverseModal({ txn, onClose, onDone }: { txn: Txn; onClose: () => void; onDone: () => void }) {
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Modal open onClose={onClose} title={`Reverse ${txn.code}`}>
+      <div className="space-y-3">
+        <p className="text-sm text-slate-600">This posts equal and opposite entries. The original stays in the history.</p>
+        <Field label="Reason"><Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+        <ErrorBox error={error} />
+        <div className="flex justify-end"><Button variant="danger" disabled={reason.trim().length < 5} onClick={() => api(`/financial-managers/transactions/${txn.id}/reverse`, { body: { reason } }).then(onDone).catch((e) => setError(e.message))}>Reverse</Button></div>
+      </div>
+    </Modal>
   );
 }

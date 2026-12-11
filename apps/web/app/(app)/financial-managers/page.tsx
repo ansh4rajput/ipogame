@@ -7,41 +7,33 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useApi } from '@/lib/hooks';
 import { formatINR } from '@/lib/format';
-import { MoneyModal } from '@/components/finance';
-import { Button, Card, ErrorBox, Field, Input, Kpi, Loading, Modal, PageHeader } from '@/components/ui';
+import { AddBankModal, bankLabel, Fm, FmMoneyModal } from '@/components/fm';
+import { Button, Card, ErrorBox, Field, Input, Kpi, Loading, Modal, PageHeader, Status } from '@/components/ui';
 
-interface Pos { ledgerBalance: number; pendingBlock: number; confirmedBlock: number; releaseExpected: number; available: number; projectedAvailable: number }
-interface FM { id: string; name: string; phone: string | null; bankCount: number; position: Pos; isActive: boolean }
-interface Detail { byBankName: { bankName: string; accounts: number; position: Pos }[] }
+interface Resp {
+  items: Fm[];
+  totalPaise: number;
+  individuals: { ledgerBalance: number; confirmedBlock: number; pendingBlock: number; available: number; holdingsValuePaise: number };
+}
 
 export default function FinancialManagersPage() {
   const { isAdmin, user } = useAuth();
-  const { data, error, loading, reload } = useApi<{ items: FM[]; total: Pos }>('/financial-managers');
-  const [open, setOpen] = useState<Record<string, Detail | 'loading'>>({});
+  const { data, error, loading, reload } = useApi<Resp>('/financial-managers');
+  const [open, setOpen] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<'add' | 'debit' | 'transfer' | null>(null);
+  const [addBankFor, setAddBankFor] = useState<Fm | null>(null);
   const [creating, setCreating] = useState(false);
-
-  async function toggle(id: string) {
-    if (open[id]) {
-      const n = { ...open };
-      delete n[id];
-      setOpen(n);
-      return;
-    }
-    setOpen({ ...open, [id]: 'loading' });
-    const d = await api<Detail>(`/financial-managers/${id}`, { query: { pageSize: 1 } });
-    setOpen((o) => ({ ...o, [id]: d }));
-  }
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox error={error} />;
-  const t = data!.total;
+  const d = data!;
+  const toggle = (id: string) => { const n = new Set(open); if (n.has(id)) n.delete(id); else n.add(id); setOpen(n); };
 
   return (
     <div className="space-y-4">
       <PageHeader
         title="Financial Managers"
-        subtitle="Totals of the investors' own bank accounts each manager oversees. Click a row to see the bank-wise breakdown."
+        subtitle="Each Financial Manager's own bank accounts. Click a row to see each account's balance."
         actions={
           user?.canEnterFinance && (
             <>
@@ -53,72 +45,63 @@ export default function FinancialManagersPage() {
           )
         }
       />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Combined bank balance" value={formatINR(t.ledgerBalance)} />
-        <Kpi label="Confirmed blocked" value={formatINR(t.confirmedBlock)} tone="primary" />
-        <Kpi label="Combined available" value={formatINR(t.available)} tone="teal" />
-        <Kpi label="Pending mandates" value={formatINR(t.pendingBlock)} hint={`Projected available ${formatINR(t.projectedAvailable)}`} />
-      </div>
+
       <Card pad={false}>
         <div className="overflow-x-auto">
           <table className="tbl">
             <thead>
-              <tr>
-                <th>Financial Manager</th>
-                <th className="num">Bank accounts</th>
-                <th className="num">Bank balance</th>
-                <th className="num">Pending</th>
-                <th className="num">Blocked</th>
-                <th className="num">Available</th>
-                <th></th>
-              </tr>
+              <tr><th>Financial Manager</th><th>Bank accounts</th><th className="num">Total funds</th><th></th></tr>
             </thead>
             <tbody>
-              {data!.items.map((fm) => {
-                const d = open[fm.id];
+              {d.items.map((fm) => {
+                const isOpen = open.has(fm.id);
                 return (
                   <Fragment key={fm.id}>
                     <tr className="cursor-pointer" onClick={() => toggle(fm.id)}>
-                      <td className="font-medium">
-                        <span className="inline-flex items-center gap-1">{d ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{fm.name}</span>
+                      <td className="font-medium"><span className="inline-flex items-center gap-1">{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{fm.name}</span></td>
+                      <td>
+                        <span className="flex flex-wrap gap-1">
+                          {fm.bankAccounts.filter((b) => b.isActive).map((b) => (
+                            <span key={b.id} className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">{b.nickname || b.bankName}</span>
+                          ))}
+                          {!fm.bankAccounts.some((b) => b.isActive) && <span className="text-xs text-muted">No bank accounts yet</span>}
+                        </span>
                       </td>
-                      <td className="num">{fm.bankCount}</td>
-                      <td className="num">{formatINR(fm.position.ledgerBalance)}</td>
-                      <td className="num">{formatINR(fm.position.pendingBlock)}</td>
-                      <td className="num">{formatINR(fm.position.confirmedBlock)}</td>
-                      <td className="num font-semibold text-teal">{formatINR(fm.position.available)}</td>
-                      <td className="text-right"><Link onClick={(e) => e.stopPropagation()} href={`/financial-managers/${fm.id}`} className="text-xs text-primary">Accounts →</Link></td>
+                      <td className="num font-semibold text-teal">{formatINR(fm.totalPaise)}</td>
+                      <td className="text-right whitespace-nowrap">
+                        {user?.canEnterFinance && <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); setAddBankFor(fm); }}><Plus size={12} /> Bank</Button>}
+                        <Link onClick={(e) => e.stopPropagation()} href={`/financial-managers/${fm.id}`} className="ml-2 text-xs text-primary">Details →</Link>
+                      </td>
                     </tr>
-                    {d === 'loading' && <tr><td colSpan={7}><Loading /></td></tr>}
-                    {d && d !== 'loading' && d.byBankName.map((b) => (
-                      <tr key={b.bankName} className="bg-slate-50/70 text-[12px]">
-                        <td className="pl-9 text-slate-600">{b.bankName}</td>
-                        <td className="num text-slate-600">{b.accounts}</td>
-                        <td className="num">{formatINR(b.position.ledgerBalance)}</td>
-                        <td className="num">{formatINR(b.position.pendingBlock)}</td>
-                        <td className="num">{formatINR(b.position.confirmedBlock)}</td>
-                        <td className="num">{formatINR(b.position.available)}</td>
+                    {isOpen && fm.bankAccounts.map((b) => (
+                      <tr key={b.id} className="bg-slate-50/70 text-[12px]">
+                        <td className="pl-9 text-slate-600">{bankLabel(b)}</td>
+                        <td className="text-slate-600">{b.bankName}{b.ifsc ? ` · ${b.ifsc}` : ''} {!b.isActive && <Status value="CLOSED" />}</td>
+                        <td className="num">{formatINR(b.balancePaise)}</td>
                         <td></td>
                       </tr>
                     ))}
                   </Fragment>
                 );
               })}
-              <tr className="font-semibold">
-                <td>Total</td>
-                <td className="num">{data!.items.reduce((s, x) => s + x.bankCount, 0)}</td>
-                <td className="num">{formatINR(t.ledgerBalance)}</td>
-                <td className="num">{formatINR(t.pendingBlock)}</td>
-                <td className="num">{formatINR(t.confirmedBlock)}</td>
-                <td className="num text-teal">{formatINR(t.available)}</td>
-                <td></td>
-              </tr>
+              <tr className="font-semibold"><td>Total</td><td></td><td className="num text-teal">{formatINR(d.totalPaise)}</td><td></td></tr>
             </tbody>
           </table>
         </div>
-        <p className="px-3 py-2 text-[11px] text-muted">Available = recorded bank balance − bank-confirmed IPO blocks. Pending mandates are shown separately and only reduce the projected figure.</p>
       </Card>
-      {mode && <MoneyModal mode={mode} onClose={() => setMode(null)} onDone={() => { setMode(null); setOpen({}); reload(); }} />}
+
+      <Card title="Individuals' funds (separate from Financial Managers)">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Kpi label="Bank balance (all individuals)" value={formatINR(d.individuals.ledgerBalance)} />
+          <Kpi label="Blocked for IPOs" value={formatINR(d.individuals.confirmedBlock)} tone="primary" hint={d.individuals.pendingBlock ? `${formatINR(d.individuals.pendingBlock)} pending mandates` : undefined} />
+          <Kpi label="Available" value={formatINR(d.individuals.available)} tone="teal" />
+          <Kpi label="Holdings value" value={formatINR(d.individuals.holdingsValuePaise)} hint="Indicative" />
+        </div>
+        <p className="mt-3 text-[11px] text-muted">Each individual&apos;s money stays in their own bank account. See Individual accounts and Transactions for the detail.</p>
+      </Card>
+
+      {mode && <FmMoneyModal mode={mode} fms={d.items} onClose={() => setMode(null)} onDone={() => { setMode(null); reload(); }} />}
+      {addBankFor && <AddBankModal fm={addBankFor} onClose={() => setAddBankFor(null)} onDone={() => { setAddBankFor(null); setOpen(new Set([...open, addBankFor.id])); reload(); }} />}
       {creating && <CreateFM onClose={() => setCreating(false)} onDone={() => { setCreating(false); reload(); }} />}
     </div>
   );

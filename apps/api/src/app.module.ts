@@ -11,6 +11,7 @@ import { NotificationsModule } from './notifications/notifications';
 import { AuthModule } from './auth/auth';
 import { UsersModule } from './users/users';
 import { AccountsModule } from './accounts/accounts';
+import { DefaultUpisModule } from './accounts/default-upis';
 import { FinanceModule } from './finance/finance.controller';
 import { IposModule } from './ipos/ipos';
 import { ApplicationsModule } from './applications/applications';
@@ -47,6 +48,7 @@ class HealthController {
     AuthModule,
     UsersModule,
     AccountsModule,
+    DefaultUpisModule,
     IposModule,
     ApplicationsModule,
     TicketsModule,

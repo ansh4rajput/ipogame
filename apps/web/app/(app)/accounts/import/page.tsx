@@ -71,7 +71,7 @@ export default function ImportPage() {
     <div className="max-w-5xl space-y-4">
       <PageHeader title="Bulk import accounts" back="/accounts" />
       <Card title="1. Download the template">
-        <p className="mb-3 text-sm text-slate-600">Required columns: fullName, pan, mobile, clientId, bankName, accountNumber, ifsc. Optional: email, dateOfBirth (YYYY-MM-DD), address, broker, upiId, financialManager (name), assignedManagerEmail.</p>
+        <p className="mb-3 text-sm text-slate-600">Required columns: fullName, pan, mobile, clientId, bankName, accountNumber, ifsc. Optional: email, dateOfBirth (YYYY-MM-DD), address, broker, upiId, assignedManagerEmail.</p>
         <Button variant="secondary" onClick={() => tpl.data && downloadText('accounts-template.csv', [tpl.data.columns.join(','), ...tpl.data.example].join('\r\n'))}>
           <Download size={14} /> Download CSV template
         </Button>

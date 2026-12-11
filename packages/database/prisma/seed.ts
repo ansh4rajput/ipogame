@@ -61,8 +61,17 @@ async function main() {
   if (process.env.NODE_ENV === 'production') throw new Error('Refusing to seed in production');
   if (process.argv.includes('--reset')) await wipe();
   else if (await prisma.user.count()) {
-    console.log('Database already has data. Run with --reset to wipe and reseed.');
-    return;
+    // Old sample data from an earlier version (no Financial Manager bank accounts yet) is
+    // refreshed automatically — but only when every employee is a seed @example.test account.
+    const realUsers = await prisma.user.count({ where: { NOT: { email: { endsWith: '@example.test' } } } });
+    const outdated = (await prisma.financialBankAccount.count()) === 0;
+    if (outdated && realUsers === 0) {
+      console.log('Refreshing sample data for the new version…');
+      await wipe();
+    } else {
+      console.log('Database already has data. Run with --reset to wipe and reseed.');
+      return;
+    }
   }
 
   // ── Employees ──
@@ -93,6 +102,50 @@ async function main() {
   const fms = await Promise.all(
     ['Financial Manager A', 'Financial Manager B', 'Financial Manager C'].map((name, i) =>
       prisma.financialManager.create({ data: { name, phone: `98${int(10000000, 99999999)}`, notes: `Oversees group ${String.fromCharCode(65 + i)} bank accounts` } }),
+    ),
+  );
+
+  // ── Financial Managers' own bank accounts (separate from individuals) ──
+  const fmBanks: { id: string; fm: number }[] = [];
+  const FM_BANKS = [
+    ['State Bank of India', 'SBIN', 'SBI main'],
+    ['The Mehsana Urban Co-operative Bank', 'MSNU', 'Mehsana'],
+    ['Bank of Baroda', 'BARB', 'BoB'],
+  ] as const;
+  for (const [k, fm] of fms.entries()) {
+    for (const [j, [bankName, ifsc, nickname]] of FM_BANKS.entries()) {
+      if (k === 2 && j === 2) continue; // third manager has two banks
+      const b = await prisma.financialBankAccount.create({
+        data: { financialManagerId: fm.id, bankName, ifsc: `${ifsc}0${int(100000, 999999)}`, nickname, accountMasked: `XXXXXXXX${int(1000, 9999)}` },
+      });
+      fmBanks.push({ id: b.id, fm: k });
+    }
+  }
+  let fmtNo = 0;
+  const fmTxn = async (type: string, date: Date, lines: [string, bigint][], extra: { category?: string; note?: string; recipient?: string; reference?: string } = {}) => {
+    const id = randomUUID();
+    fmtNo++;
+    await prisma.fmLedgerTransaction.create({
+      data: {
+        id, code: `FMT-${String(fmtNo).padStart(6, '0')}`, type, txnDate: date, idempotencyKey: `seed:${id}`, createdById: admin.id, ...extra,
+        entries: { create: lines.map(([financialBankAccountId, amountPaise]) => ({ financialBankAccountId, amountPaise })) },
+      },
+    });
+  };
+  for (const b of fmBanks) await fmTxn('ADD_MONEY', day(-180), [[b.id, L(int(20, 60) * 100000)]], { category: 'Opening Balance', note: 'Opening balance' });
+  for (let k = 0; k < 18; k++) {
+    const b = pick(fmBanks);
+    if (rnd() < 0.6) await fmTxn('ADD_MONEY', day(-int(1, 170)), [[b.id, L(int(1, 10) * 100000)]], { category: 'Add Money', note: 'Funds received', reference: `UTR${int(100000000, 999999999)}` });
+    else await fmTxn('DEBIT_MONEY', day(-int(1, 170)), [[b.id, -L(int(1, 5) * 50000)]], { category: 'Expense', recipient: 'Vendor', note: 'Office and operating expense' });
+  }
+  const pair = fmBanks.filter((b) => b.fm === 0);
+  await fmTxn('TRANSFER', day(-20), [[pair[0].id, -L(200000)], [pair[1].id, L(200000)]], { category: 'Internal transfer', note: 'SBI to Mehsana' });
+  await prisma.counter.create({ data: { name: 'FMT', value: fmtNo } });
+
+  // ── Shared default UPI IDs (placeholders until individuals give their own) ──
+  const defaultUpis = await Promise.all(
+    ['default1@oksbi', 'default2@okhdfcbank', 'default3@ybl', 'default4@okicici'].map((upiId, k) =>
+      prisma.defaultUpi.create({ data: { upiId, label: `Shared default ${k + 1}` } }),
     ),
   );
 
@@ -130,11 +183,11 @@ async function main() {
     banks.push({
       id: randomUUID(),
       investorId: id,
-      financialManagerId: fms[i % 3].id,
       bankName: bank.name,
       accountMasked: `XXXXXXXX${String(int(1000, 9999))}`,
       ifsc: `${bank.ifsc}0${String(int(100000, 999999))}`,
-      upiId: i % 67 === 0 ? null : `${handle}@${bank.upi}`,
+      upiId: i % 67 === 0 || i % 89 === 0 ? null : `${handle}@${bank.upi}`,
+      sharedUpiId: i % 89 === 0 ? defaultUpis[i % defaultUpis.length].id : null,
       isPrimary: true,
     });
   }
@@ -145,7 +198,6 @@ async function main() {
   const second: Prisma.BankAccountCreateManyInput[] = banks.slice(0, 40).map((b, k) => ({
     id: randomUUID(),
     investorId: b.investorId,
-    financialManagerId: b.financialManagerId,
     bankName: BANKS[(k % 5) + 1].name,
     accountMasked: `XXXXXXXX${String(int(1000, 9999))}`,
     ifsc: `${BANKS[(k % 5) + 1].ifsc}0${String(int(100000, 999999))}`,

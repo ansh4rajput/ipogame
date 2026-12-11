@@ -14,7 +14,7 @@ import Link from 'next/link';
 interface Txn {
   id: string; code: string; type: string; txnDate: string; category: string | null; note: string | null; recipient: string | null; reference: string | null;
   createdBy: { name: string }; reversedBy: { code: string } | null; reverses: { code: string } | null;
-  entries: { id: string; amountPaise: number; bankAccount: { bankName: string; accountMasked: string; investor: { code: string; fullName: string }; financialManager: { name: string } | null } }[];
+  entries: { id: string; amountPaise: number; bankAccount: { bankName: string; accountMasked: string; investor: { code: string; fullName: string } } }[];
 }
 const TYPES = ['OPENING_BALANCE', 'ADD_MONEY', 'DEBIT_MONEY', 'INTERNAL_TRANSFER', 'ALLOTMENT_DEBIT', 'ADJUSTMENT'];
 
@@ -29,8 +29,7 @@ function Inner() {
   const [mode, setMode] = useState<'add' | 'debit' | 'transfer' | null>(null);
   const [flag, setFlag] = useState<Txn | null>(null);
   const dq = useDebounced(q);
-  const fm = sp.get('financialManagerId') ?? undefined;
-  const { data, error, loading, reload } = useApi<Paged<Txn>>('/finance/transactions', { q: dq, type, from, to: to ? `${to}T23:59:59` : undefined, page, pageSize: 50, financialManagerId: fm });
+  const { data, error, loading, reload } = useApi<Paged<Txn>>('/finance/transactions', { q: dq, type, from, to: to ? `${to}T23:59:59` : undefined, page, pageSize: 50 });
 
   return (
     <div>
