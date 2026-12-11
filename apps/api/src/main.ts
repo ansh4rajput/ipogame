@@ -22,6 +22,8 @@ async function bootstrap() {
   }
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: true });
   app.use(helmet());
+  // Behind a proxy (Render / the website's /api rewrite): use the real client IP for rate limits.
+  if (process.env.TRUST_PROXY === '1') app.set('trust proxy', true);
   app.setGlobalPrefix('api');
   app.enableCors({
     origin: (process.env.CORS_ORIGINS || 'http://localhost:3000').split(',').map((s) => s.trim()),

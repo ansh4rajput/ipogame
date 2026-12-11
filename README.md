@@ -30,6 +30,17 @@ It does **not** move real money, place orders, sell shares or log in to broker a
 - **Live integrations** (IPO Premium API, Angel One holdings, market-data providers). Each needs an authorised, documented API first. The code has no browser macros and never stores broker passwords, PINs or OTPs.
 - Identity-document upload and storage, BullMQ background workers and WebSocket push. V1 uses an in-process 15-minute IPO status job and polls for notifications.
 
+## Put it online for testing (Render, free)
+
+`render.yaml` sets up one free web service (website + API together) and a free PostgreSQL database with the fake sample data.
+
+1. Sign in at https://render.com (GitHub sign-in is easiest).
+2. **New → Blueprint**, choose this repository, click **Apply**.
+3. Wait for the first deploy (about 10 minutes), then open the service's `onrender.com` link.
+4. Sign in as `admin@example.test`. The password is the **SEED_ADMIN_PASSWORD** value under the service's **Environment** tab.
+
+Free services sleep after a period without visits, so the first page after a pause can take about a minute. Render's free database is temporary, so check its expiry in the Render dashboard. Use this only for fake test data.
+
 ## Easiest way to test on a Mac
 
 1. Install **Docker Desktop** (https://www.docker.com/products/docker-desktop/) and open it once.
