@@ -58,7 +58,10 @@ async function wipe() {
 }
 
 async function main() {
-  if (process.env.NODE_ENV === 'production') throw new Error('Refusing to seed in production');
+  // Never load fake data into a real production system. A test deployment opts in explicitly.
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== '1') {
+    throw new Error('Refusing to seed in production (set ALLOW_DEMO_SEED=1 only on a test deployment)');
+  }
   if (process.argv.includes('--reset')) await wipe();
   else if (await prisma.user.count()) {
     // Old sample data from an earlier version (no Financial Manager bank accounts yet) is

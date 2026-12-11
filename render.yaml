@@ -35,6 +35,9 @@ services:
         generateValue: true
       - key: SEED_ADMIN_EMAIL
         value: admin@example.test
+      # Test deployment only: allows the fake sample data to load.
+      - key: ALLOW_DEMO_SEED
+        value: "1"
       - key: NEXT_PUBLIC_API_URL
         value: /api
       - key: API_PROXY_TARGET
