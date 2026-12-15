@@ -33,6 +33,8 @@ services:
         generateValue: true
       - key: SEED_ADMIN_PASSWORD
         generateValue: true
+      - key: SEED_INVESTOR_COUNT
+        value: "50"
       - key: SEED_ADMIN_EMAIL
         value: admin@example.test
       # Test deployment only: allows the fake sample data to load.

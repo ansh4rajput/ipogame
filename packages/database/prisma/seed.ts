@@ -13,7 +13,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { DEFAULT_CRITERIA, computeScore } from '@ipo/shared';
 
 const prisma = new PrismaClient();
-const COUNT = Number(process.env.SEED_INVESTOR_COUNT || 1000);
+const COUNT = Number(process.env.SEED_INVESTOR_COUNT || 50);
 
 // Deterministic pseudo-random generator so every seed run produces the same data.
 let state = 20261210;
@@ -67,7 +67,7 @@ async function main() {
     // Old sample data from an earlier version (no Financial Manager bank accounts yet) is
     // refreshed automatically — but only when every employee is a seed @example.test account.
     const realUsers = await prisma.user.count({ where: { NOT: { email: { endsWith: '@example.test' } } } });
-    const outdated = (await prisma.financialBankAccount.count()) === 0;
+    const outdated = (await prisma.financialBankAccount.count()) === 0 || (process.env.ALLOW_DEMO_SEED === '1' && (await prisma.investor.count()) !== COUNT);
     if (outdated && realUsers === 0) {
       console.log('Refreshing sample data for the new version…');
       await wipe();
@@ -93,8 +93,8 @@ async function main() {
           role: 'ACCOUNT_MANAGER',
           passwordHash: hash,
           status: i === 4 ? 'INACTIVE' : 'ACTIVE',
-          canViewFinance: i === 1,
-          canEnterFinance: i === 1,
+          canViewFinance: i <= 3,
+          canEnterFinance: i <= 3,
         },
       }),
     );
@@ -104,7 +104,7 @@ async function main() {
   // ── Financial Managers ──
   const fms = await Promise.all(
     ['Financial Manager A', 'Financial Manager B', 'Financial Manager C'].map((name, i) =>
-      prisma.financialManager.create({ data: { name, phone: `98${int(10000000, 99999999)}`, notes: `Oversees group ${String.fromCharCode(65 + i)} bank accounts` } }),
+      prisma.financialManager.create({ data: { name, loginId: activeManagers[i].id, phone: `98${int(10000000, 99999999)}`, notes: `Oversees group ${String.fromCharCode(65 + i)} bank accounts` } }),
     ),
   );
 
@@ -146,11 +146,12 @@ async function main() {
   await prisma.counter.create({ data: { name: 'FMT', value: fmtNo } });
 
   // ── Shared default UPI IDs (placeholders until individuals give their own) ──
-  const defaultUpis = await Promise.all(
-    ['default1@oksbi', 'default2@okhdfcbank', 'default3@ybl', 'default4@okicici'].map((upiId, k) =>
-      prisma.defaultUpi.create({ data: { upiId, label: `Shared default ${k + 1}` } }),
-    ),
-  );
+  const defaultUpis = await Promise.all(fmBanks.map((bank, k) =>
+    prisma.defaultUpi.create({ data: { upiId: `manager${bank.fm + 1}.bank${k + 1}@oksbi`, label: `Manager ${bank.fm + 1} bank ${k + 1}`, creatorId: admin.id, financialBankAccountId: bank.id, approvalStatus: 'APPROVED' } }),
+  ));
+  for (const [i, fm] of fms.entries()) {
+    await prisma.defaultUpi.create({ data: { upiId: `manager${i + 1}.pending@oksbi`, label: 'Awaiting admin approval', creatorId: activeManagers[i].id, financialBankAccountId: fmBanks.find(b => b.fm === i)!.id, approvalStatus: 'PENDING' } });
+  }
 
   // ── Investors, demat and bank accounts (bulk inserts) ──
   const investors: Prisma.InvestorCreateManyInput[] = [];
@@ -162,7 +163,7 @@ async function main() {
     const last = pick(LAST);
     const pan = fakePan(i);
     const status = i % 97 === 0 ? 'FROZEN' : i % 151 === 0 ? 'SUSPENDED' : 'ACTIVE';
-    const verified = i % 41 === 0 ? 'PENDING' : 'VERIFIED';
+    const verified = 'VERIFIED';
     investors.push({
       id,
       code: `INV-${String(i).padStart(5, '0')}`,
@@ -190,7 +191,7 @@ async function main() {
       accountMasked: `XXXXXXXX${String(int(1000, 9999))}`,
       ifsc: `${bank.ifsc}0${String(int(100000, 999999))}`,
       upiId: i % 67 === 0 || i % 89 === 0 ? null : `${handle}@${bank.upi}`,
-      sharedUpiId: i % 89 === 0 ? defaultUpis[i % defaultUpis.length].id : null,
+      sharedUpiId: defaultUpis.filter(p => fmBanks.find(b => b.id === p.financialBankAccountId)!.fm === i % 3)[Math.floor(i / 3) % fmBanks.filter(b => b.fm === i % 3).length].id,
       isPrimary: true,
     });
   }
@@ -198,7 +199,7 @@ async function main() {
   await prisma.dematAccount.createMany({ data: demats });
   await prisma.bankAccount.createMany({ data: banks });
   // A few investors have a second bank account (for internal transfers).
-  const second: Prisma.BankAccountCreateManyInput[] = banks.slice(0, 40).map((b, k) => ({
+  const second: Prisma.BankAccountCreateManyInput[] = banks.slice(0, Math.min(6, COUNT)).map((b, k) => ({
     id: randomUUID(),
     investorId: b.investorId,
     bankName: BANKS[(k % 5) + 1].name,
@@ -317,17 +318,18 @@ async function main() {
     events.push({ applicationId, kind, fromStatus: from, toStatus: to, source: 'MANUAL', idempotencyKey: `${applicationId}:${kind}:${to}`, createdById: admin.id, createdAt: at });
 
   // Closed & listed IPO: 320 accepted applications with results.
-  for (const inv of eligible.slice(0, 320)) {
+  for (const inv of eligible.slice(0, Math.min(20, COUNT))) {
     const bank = bankByInvestor.get(inv.id!)!;
     if (!bank.upiId) continue;
     const id = randomUUID();
     const price = closedIpo.priceBandHighPaise;
     const amount = price * BigInt(closedIpo.lotSize);
-    const won = rnd() < 0.12;
+    const pool = defaultUpis.find(p => p.id === bank.sharedUpiId)!;
+    const won = appNo % 4 === 0;
     const released = !won && rnd() < 0.85;
     apps.push({
       id, code: `APP-${String(++appNo).padStart(6, '0')}`, investorId: inv.id!, ipoId: closedIpo.id, bankAccountId: bank.id!, lots: 1, quantity: closedIpo.lotSize,
-      bidPricePaise: price, amountPaise: amount, upiId: bank.upiId, bidStatus: 'ACCEPTED',
+      bidPricePaise: price, amountPaise: amount, upiId: pool.upiId, sharedPoolId: pool.id, fundingBankId: pool.financialBankAccountId, bidStatus: 'ACCEPTED',
       mandateStatus: won ? 'DEBITED' : released ? 'RELEASED' : 'RELEASE_EXPECTED',
       allotmentStatus: won ? 'CONFIRMED' : 'NOT_ALLOTTED', externalRef: `IPOP-${int(1000000, 9999999)}`, validationNotes: [], preparedById: inv.assignedManagerId!, createdAt: day(-13),
     });
@@ -337,7 +339,6 @@ async function main() {
     allotments.push({ applicationId: id, appliedQty: closedIpo.lotSize, allottedQty: won ? closedIpo.lotSize : 0, issuePricePaise: price, costPaise: won ? amount : 0n, status: won ? 'CONFIRMED' : 'NOT_ALLOTTED', creditedQty: won ? closedIpo.lotSize : 0, recordedAt: day(-11) });
     ev(id, 'ALLOTMENT', 'AWAITING_RESULT', won ? 'CONFIRMED' : 'NOT_ALLOTTED', day(-11));
     if (won) {
-      addTxn('ALLOTMENT_DEBIT', day(-10), [[bank.id!, -amount]], { category: 'IPO allotment', note: `${closedIpo.name}: ${closedIpo.lotSize} shares`, applicationId: id });
       holdings.push({ investorId: inv.id!, ipoId: closedIpo.id, isin: closedIpo.isin, symbol: closedIpo.isin!, quantity: closedIpo.lotSize, avgCostPaise: price, verifiedAt: day(-9) });
     }
   }
@@ -349,16 +350,17 @@ async function main() {
     { bid: 'ACCEPTED', mandate: 'BLOCK_CONFIRMED', block: 'CONFIRMED' },
     { bid: 'REJECTED', mandate: 'FAILED', block: 'FAILED' },
   ] as const;
-  for (const [k, inv] of eligible.slice(320, 560).entries()) {
+  for (const [k, inv] of eligible.slice(Math.min(20, COUNT), Math.min(40, COUNT)).entries()) {
     const bank = bankByInvestor.get(inv.id!)!;
     if (!bank.upiId) continue;
     const id = randomUUID();
-    const s = k < 8 ? openStates[4] : pick(openStates.slice(0, 4));
+    const s = openStates[k % openStates.length];
+    const pool = defaultUpis.find(p => p.id === bank.sharedUpiId)!;
     const price = openIpo.priceBandHighPaise;
     const amount = price * BigInt(openIpo.lotSize);
     apps.push({
       id, code: `APP-${String(++appNo).padStart(6, '0')}`, investorId: inv.id!, ipoId: openIpo.id, bankAccountId: bank.id!, lots: 1, quantity: openIpo.lotSize,
-      bidPricePaise: price, amountPaise: amount, upiId: bank.upiId, bidStatus: s.bid, mandateStatus: s.mandate, allotmentStatus: 'AWAITING_RESULT',
+      bidPricePaise: price, amountPaise: amount, upiId: pool.upiId, sharedPoolId: pool.id, fundingBankId: pool.financialBankAccountId, bidStatus: s.bid, mandateStatus: s.mandate, allotmentStatus: 'AWAITING_RESULT',
       externalRef: s.bid === 'PREPARED' ? null : `IPOP-${int(1000000, 9999999)}`, validationNotes: [], preparedById: inv.assignedManagerId!, createdAt: day(-1),
     });
     if (s.block) blocks.push({ bankAccountId: bank.id!, applicationId: id, amountPaise: amount, status: s.block, confirmedAt: s.block === 'CONFIRMED' ? day(0) : null });
