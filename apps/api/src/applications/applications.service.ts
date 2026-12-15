@@ -52,16 +52,18 @@ export class ApplicationsService {
    * Pre-submission checks (roadmap §8.2). Failing applications are held as DRAFT with
    * the reasons recorded — never pushed through.
    */
-  async validate(db: Tx | PrismaService, investorId: string, ipoId: string, bankAccountId: string | undefined, amountPaise: number) {
+  async validate(db: Tx | PrismaService, investorId: string, ipoId: string, bankAccountId: string | undefined, amountPaise: number, sharedPoolId?: string | null) {
     const issues: string[] = [];
     const [inv, ipo] = await Promise.all([
-      db.investor.findUnique({ where: { id: investorId }, include: { demat: true, bankAccounts: true } }),
+      db.investor.findUnique({ where: { id: investorId }, include: { demat: true, bankAccounts: { include: { sharedUpi: { include: { financialBankAccount: { include: { financialManager: true } } } } } } } }),
       db.ipoIssue.findUnique({ where: { id: ipoId } }),
     ]);
     if (!inv) throw new NotFoundException('Investor not found');
     if (!ipo) throw new NotFoundException('IPO not found');
     const bank = bankAccountId ? inv.bankAccounts.find((b) => b.id === bankAccountId) : inv.bankAccounts.find((b) => b.isPrimary && b.isActive);
 
+    const pool = bank?.sharedUpi;
+    const upiId = sharedPoolId ? (pool?.id === sharedPoolId && pool.isActive && pool.approvalStatus === 'APPROVED' && pool.financialBankAccount?.isActive && pool.financialBankAccount.financialManager.isActive && pool.financialBankAccount.financialManager.loginId === inv.assignedManagerId ? pool.upiId : null) : bank?.upiId ?? null;
     if (ipo.status !== 'OPEN' && ipo.status !== 'UPCOMING') issues.push(`IPO is ${ipo.status.toLowerCase()}`);
     if (inv.status !== 'ACTIVE') issues.push(`Account is ${inv.status.toLowerCase()}`);
     if (inv.verificationStatus !== 'VERIFIED') issues.push('KYC details are not verified');
@@ -70,7 +72,8 @@ export class ApplicationsService {
     if (!bank) issues.push(bankAccountId ? 'Bank account does not belong to this applicant' : 'No active primary bank account');
     else {
       if (!bank.isActive) issues.push('Bank account is inactive');
-      if (!bank.upiId) {
+      if (sharedPoolId && !upiId) issues.push('Selected pool is inactive or no longer assigned to this bank');
+      else if (!upiId) {
         issues.push(
           bank.sharedUpiId
             ? "Uses a shared default UPI ID. Save the account holder's own UPI ID before applying"
@@ -79,13 +82,13 @@ export class ApplicationsService {
       }
     }
     if (amountPaise > 2_00_000 * 100) issues.push(`Amount ${formatINR(amountPaise)} exceeds the ₹2,00,000 retail limit`);
-    return { issues, inv, ipo, bank };
+    return { issues, inv, ipo, bank, upiId };
   }
 
   async createApplication(
     tx: Tx,
     user: AuthUser,
-    p: { investorId: string; ipoId: string; lots: number; bidPricePaise?: number; bankAccountId?: string; batchId?: string },
+    p: { investorId: string; ipoId: string; lots: number; bidPricePaise?: number; bankAccountId?: string; batchId?: string; sharedPoolId?: string },
   ) {
     const ipo = await tx.ipoIssue.findUniqueOrThrow({ where: { id: p.ipoId } });
     const price = p.bidPricePaise ?? Number(ipo.priceBandHighPaise);
@@ -97,7 +100,7 @@ export class ApplicationsService {
     if (existing) {
       return { application: existing, created: false, issues: ['An application already exists for this investor in this IPO'] };
     }
-    const { issues, bank } = await this.validate(tx, p.investorId, p.ipoId, p.bankAccountId, amt.amountPaise);
+    const { issues, bank, upiId } = await this.validate(tx, p.investorId, p.ipoId, p.bankAccountId, amt.amountPaise, p.sharedPoolId);
     const code = await this.prisma.nextCode(tx, 'APP', 6);
     const application = await tx.ipoApplication.create({
       data: {
@@ -106,11 +109,13 @@ export class ApplicationsService {
         ipoId: p.ipoId,
         bankAccountId: bank?.id ?? (await tx.bankAccount.findFirstOrThrow({ where: { investorId: p.investorId } })).id,
         batchId: p.batchId,
+        fundingBankId: p.sharedPoolId ? bank?.sharedUpi?.financialBankAccountId : null,
+        sharedPoolId: p.sharedPoolId ?? (!bank?.upiId && upiId ? bank?.sharedUpiId : null),
         lots: p.lots,
         quantity: amt.quantity,
         bidPricePaise: BigInt(price),
         amountPaise: BigInt(amt.amountPaise),
-        upiId: bank?.upiId,
+        upiId,
         bidStatus: issues.length ? 'DRAFT' : 'PREPARED',
         validationNotes: issues,
         preparedById: user.id,
@@ -136,9 +141,9 @@ export class ApplicationsService {
   async revalidate(tx: Tx, user: AuthUser, applicationId: string) {
     const app = await tx.ipoApplication.findUniqueOrThrow({ where: { id: applicationId } });
     if (app.bidStatus !== 'DRAFT' && app.bidStatus !== 'PREPARED') return app;
-    const { issues } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise));
+    const { issues, upiId } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise), app.sharedPoolId);
     const next: BidStatus = issues.length ? 'DRAFT' : 'PREPARED';
-    const updated = await tx.ipoApplication.update({ where: { id: app.id }, data: { validationNotes: issues, bidStatus: next } });
+    const updated = await tx.ipoApplication.update({ where: { id: app.id }, data: { upiId, validationNotes: issues, bidStatus: next } });
     if (next !== app.bidStatus) {
       await tx.applicationStatusEvent.create({
         data: {
@@ -178,11 +183,13 @@ export class ApplicationsService {
         from = app.bidStatus;
         if (!BID_FLOW[app.bidStatus]?.includes(to)) throw new ConflictException(`Bid cannot move from ${from} to ${to}`);
         // Re-check before preparing or submitting: e.g. a shared default UPI assigned later holds it.
+        let paymentUpi = app.upiId;
         if (to === 'PREPARED' || to === 'SUBMITTED') {
-          const { issues } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise));
+          const { issues, upiId } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise), app.sharedPoolId);
+          paymentUpi = upiId;
           if (issues.length) throw new BadRequestException({ message: `Held for review: ${issues.join('; ')}`, errors: issues });
         }
-        await tx.ipoApplication.update({ where: { id: app.id }, data: { bidStatus: to, externalRef: input.externalRef ?? app.externalRef } });
+        await tx.ipoApplication.update({ where: { id: app.id }, data: { upiId: paymentUpi, bidStatus: to, externalRef: input.externalRef ?? app.externalRef } });
         if (to === 'REJECTED' || to === 'CANCELLED') await this.unwindBlock(tx, app.fundBlock?.id);
         if (to === 'REJECTED') {
           const msg = { type: 'APPLICATION_REJECTED', title: `${app.ipo.name}: application ${app.code} rejected`, body: app.investor.fullName, link: `/bids/${app.id}` };
@@ -196,7 +203,7 @@ export class ApplicationsService {
         if (to === 'DEBITED') throw new BadRequestException('Use "confirm allotment debit" to record a debit');
         if (to === 'PENDING_APPROVAL') {
           if (app.bidStatus === 'DRAFT') throw new BadRequestException('Application has not passed checks');
-          const { issues } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise));
+          const { issues } = await this.validate(tx, app.investorId, app.ipoId, app.bankAccountId, Number(app.amountPaise), app.sharedPoolId);
           if (issues.length) throw new BadRequestException({ message: `Held for review: ${issues.join('; ')}`, errors: issues });
         }
         await this.applyMandateBlock(tx, app.id, app.bankAccountId, Number(app.amountPaise), app.fundBlock, to);
@@ -347,6 +354,7 @@ export class ApplicationsService {
       const al = app.allotment;
       if (al.allottedQty === 0) throw new BadRequestException('Nothing was allotted, so there is no debit');
       if (app.allotmentStatus === 'CONFIRMED') {
+        if (app.fundingBankId) return { duplicate: true, transaction: { code: `IPO-${app.code}` } };
         const txn = await tx.ledgerTransaction.findUnique({ where: { idempotencyKey: `allotment-debit:${app.id}` } });
         return { duplicate: true, transaction: txn };
       }
@@ -359,7 +367,12 @@ export class ApplicationsService {
       if (remainder > 0) await this.setBlock(tx, block.id, 'CONFIRMED', 'RELEASE_EXPECTED', { amountPaise: BigInt(remainder) });
       else await this.setBlock(tx, block.id, 'CONFIRMED', 'CONVERTED');
 
-      const { txn } = await this.finance.post(tx, user, {
+      let txn: { code: string };
+      if (app.fundingBankId) {
+        txn = { code: `IPO-${app.code}` };
+        await this.audit.log(user, 'fm.allotment_debit', 'IpoApplication', app.id, { after: { fundingBankId: app.fundingBankId, costPaise: cost, reference } }, tx);
+      } else {
+        ({ txn } = await this.finance.post(tx, user, {
         type: 'ALLOTMENT_DEBIT',
         category: 'IPO allotment',
         entries: [{ bankAccountId: app.bankAccountId, amountPaise: -cost }],
@@ -368,8 +381,9 @@ export class ApplicationsService {
         reference,
         idempotencyKey: `allotment-debit:${app.id}`,
         applicationId: app.id,
-      });
+      }));
 
+      }
       await tx.ipoApplication.update({
         where: { id: app.id },
         data: { allotmentStatus: 'CONFIRMED', mandateStatus: remainder > 0 ? 'RELEASE_EXPECTED' : 'DEBITED' },

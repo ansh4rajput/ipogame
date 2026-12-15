@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Plus, Upload } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import { PoolSelect } from '@/components/pool-select';
 import { useApi, useDebounced } from '@/lib/hooks';
 import { fmtDate, num } from '@/lib/format';
 import { api, Paged } from '@/lib/api';
@@ -19,7 +20,7 @@ interface Row {
   verificationStatus: string;
   updatedAt: string;
   demat: { broker: string; clientId: string } | null;
-  bankAccounts: { bankName: string; accountMasked: string; upiId: string | null; sharedUpi: { upiId: string } | null }[];
+  bankAccounts: { bankName: string; accountMasked: string; upiId: string | null; sharedUpi: { upiId: string; usable: boolean } | null }[];
   assignedManager: { id: string; name: string } | null;
   allotmentCount: number;
   _count: { applications: number; tickets: number };
@@ -27,6 +28,7 @@ interface Row {
 
 export default function AccountsPage() {
   const { isAdmin } = useAuth();
+  const [sharedPoolId, setPool] = useState('');
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [managerId, setManagerId] = useState('');
@@ -36,7 +38,7 @@ export default function AccountsPage() {
   const [assign, setAssign] = useState(false);
   const [page, setPage] = useState(1);
   const dq = useDebounced(q);
-  const { data, error, loading, reload } = useApi<Paged<Row>>('/accounts', { q: dq, status, managerId, hasOpenTickets: tickets || undefined, upi, page, pageSize: 50 });
+  const { data, error, loading, reload } = useApi<Paged<Row>>('/accounts', { q: dq, status, managerId, sharedPoolId, hasOpenTickets: tickets || undefined, upi, page, pageSize: 50 });
   const users = useApi<{ id: string; name: string; role: string }[]>(isAdmin ? '/users' : null);
 
   return (
@@ -53,6 +55,7 @@ export default function AccountsPage() {
       />
       <Card pad={false}>
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
+          <PoolSelect value={sharedPoolId} onChange={v => { setPool(v); setPage(1); setSel(new Set()); }} />
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Name, code, mobile, client ID, PAN last 5" />
           <Select className="w-40" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} placeholder="All statuses" options={['ACTIVE', 'FROZEN', 'SUSPENDED', 'CLOSED'].map((s) => ({ value: s, label: s[0] + s.slice(1).toLowerCase() }))} />
           {isAdmin && (
@@ -85,7 +88,7 @@ export default function AccountsPage() {
                   <th>Client ID</th>
                   <th>PAN</th>
                   <th>Bank</th>
-                  <th>UPI ID</th>
+                  <th>Holder UPI</th><th>Shared pool UPI</th>
                   <th>Mobile</th>
                   {isAdmin && <th>Manager</th>}
                   <th>Status</th>
@@ -106,7 +109,7 @@ export default function AccountsPage() {
                     <td>{r.demat?.clientId}<div className="text-[11px] text-muted">{r.demat?.broker}</div></td>
                     <td className="font-mono text-xs">{r.panMasked}</td>
                     <td>{r.bankAccounts[0]?.bankName}<div className="text-[11px] text-muted">{r.bankAccounts[0]?.accountMasked}</div></td>
-                    <td className="text-xs">{r.bankAccounts[0]?.upiId ?? (r.bankAccounts[0]?.sharedUpi ? <span title="Shared default — update before applying"><span className="text-muted">{r.bankAccounts[0].sharedUpi.upiId}</span> <Status value="PENDING" text="Shared default" /></span> : <span className="text-alert">Missing</span>)}</td>
+                    <td className="text-xs">{r.bankAccounts[0]?.upiId ?? "—"}</td><td className="font-mono text-xs">{r.bankAccounts[0]?.sharedUpi?.upiId ?? "—"}</td>
                     <td>{r.mobile}</td>
                     {isAdmin && <td>{r.assignedManager?.name ?? <span className="text-alert">Unassigned</span>}</td>}
                     <td className="space-x-1"><Status value={r.status} />{r.verificationStatus !== 'VERIFIED' && <Status value={r.verificationStatus} text="KYC pending" />}</td>
@@ -128,7 +131,7 @@ export default function AccountsPage() {
 }
 
 function AssignUpi({ ids, onClose, onDone }: { ids: string[]; onClose: () => void; onDone: () => void }) {
-  const { data } = useApi<{ items: { id: string; upiId: string; label: string | null; isActive: boolean }[] }>('/default-upis');
+  const { data } = useApi<{ items: { id: string; upiId: string; label: string | null; isActive: boolean; approvalStatus: string }[] }>('/default-upis');
   const [choice, setChoice] = useState('');
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -152,9 +155,10 @@ function AssignUpi({ ids, onClose, onDone }: { ids: string[]; onClose: () => voi
       ) : (
         <div className="space-y-3">
           <Field label="Shared default UPI ID">
-            <Select value={choice} onChange={(e) => setChoice(e.target.value)} placeholder="Choose…" options={[...(data?.items ?? []).filter((d) => d.isActive).map((d) => ({ value: d.id, label: `${d.upiId}${d.label ? ` (${d.label})` : ''}` })), { value: 'remove', label: 'Remove shared default' }]} />
+            <Select value={choice} onChange={(e) => setChoice(e.target.value)} placeholder="Choose…" options={[...(data?.items ?? []).filter((d) => d.isActive && d.approvalStatus === 'APPROVED').map((d) => ({ value: d.id, label: `${d.upiId}${d.label ? ` (${d.label})` : ''}` })), { value: 'remove', label: 'Remove shared default' }]} />
           </Field>
-          <Notice>Only accounts without their own UPI ID get the default. Their applications stay on hold until the person&apos;s own UPI ID is saved.</Notice>
+
+          <Notice>The selected accounts will share this pool. Each holder keeps their own UPI ID.</Notice>
           <ErrorBox error={error} />
           <div className="flex justify-end"><Button disabled={!choice} onClick={go}>Apply</Button></div>
         </div>

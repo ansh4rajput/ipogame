@@ -50,7 +50,7 @@ export default function FinancialManagersPage() {
         <div className="overflow-x-auto">
           <table className="tbl">
             <thead>
-              <tr><th>Financial Manager</th><th>Bank accounts</th><th className="num">Total funds</th><th></th></tr>
+              <tr><th>Financial Manager</th><th>Bank accounts</th><th className="num">Funds given</th><th className="num">IPO holds</th><th className="num">Allotment debits</th><th className="num">Expected bank balance</th><th className="num">Spendable</th><th></th></tr>
             </thead>
             <tbody>
               {d.items.map((fm) => {
@@ -67,7 +67,7 @@ export default function FinancialManagersPage() {
                           {!fm.bankAccounts.some((b) => b.isActive) && <span className="text-xs text-muted">No bank accounts yet</span>}
                         </span>
                       </td>
-                      <td className="num font-semibold text-teal">{formatINR(fm.totalPaise)}</td>
+                      <td className="num font-semibold text-teal">{formatINR(fm.totalPaise)}</td><td className="num">{formatINR(fm.heldPaise)}</td><td className="num">{formatINR(fm.allottedPaise)}</td><td className="num">{formatINR(fm.bankBalancePaise)}</td><td className="num">{formatINR(fm.availablePaise)}</td>
                       <td className="text-right whitespace-nowrap">
                         {user?.canEnterFinance && <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); setAddBankFor(fm); }}><Plus size={12} /> Bank</Button>}
                         <Link onClick={(e) => e.stopPropagation()} href={`/financial-managers/${fm.id}`} className="ml-2 text-xs text-primary">Details →</Link>
@@ -77,14 +77,14 @@ export default function FinancialManagersPage() {
                       <tr key={b.id} className="bg-slate-50/70 text-[12px]">
                         <td className="pl-9 text-slate-600">{bankLabel(b)}</td>
                         <td className="text-slate-600">{b.bankName}{b.ifsc ? ` · ${b.ifsc}` : ''} {!b.isActive && <Status value="CLOSED" />}</td>
-                        <td className="num">{formatINR(b.balancePaise)}</td>
+                        <td className="num">{formatINR(b.balancePaise)}</td><td className="num">{formatINR(b.heldPaise)}</td><td className="num">{formatINR(b.allottedPaise)}</td><td className="num">{formatINR(b.bankBalancePaise)}</td><td className="num">{formatINR(b.availablePaise)}</td>
                         <td></td>
                       </tr>
                     ))}
                   </Fragment>
                 );
               })}
-              <tr className="font-semibold"><td>Total</td><td></td><td className="num text-teal">{formatINR(d.totalPaise)}</td><td></td></tr>
+              <tr className="font-semibold"><td>Total</td><td></td><td className="num text-teal">{formatINR(d.totalPaise)}</td>{["heldPaise", "allottedPaise", "bankBalancePaise", "availablePaise"].map(k => <td className="num" key={k}>{formatINR(d.items.reduce((s, f) => s + Number(f[k as keyof Fm]), 0))}</td>)}<td></td></tr>
             </tbody>
           </table>
         </div>

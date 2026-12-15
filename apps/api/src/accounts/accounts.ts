@@ -1,1 +1,472 @@
-aW1wb3J0IHsgQmFkUmVxdWVzdEV4Y2VwdGlvbiwgQm9keSwgQ29udHJvbGxlciwgR2V0LCBNb2R1bGUsIFBhcmFtLCBQYXRjaCwgUG9zdCwgUXVlcnkgfSBmcm9tICdAbmVzdGpzL2NvbW1vbic7CmltcG9ydCB7IFByaXNtYSB9IGZyb20gJ0BpcG8vZGF0YWJhc2UnOwppbXBvcnQgeyBJRlNDX1JFR0VYLCBpc1ZhbGlkUGFuLCBtYXNrQWNjb3VudE51bWJlciwgbWFza1BhbiwgTU9CSUxFX1JFR0VYLCBVUElfUkVHRVggfSBmcm9tICdAaXBvL3NoYXJlZCc7CmltcG9ydCB7IHogfSBmcm9tICd6b2QnOwppbXBvcnQgeyBQcmlzbWFTZXJ2aWNlIH0gZnJvbSAnLi4vY29tbW9uL3ByaXNtYS5zZXJ2aWNlJzsKaW1wb3J0IHsgQXVkaXRTZXJ2aWNlIH0gZnJvbSAnLi4vYXVkaXQvYXVkaXQuc2VydmljZSc7CmltcG9ydCB7IEFjY2Vzc1NlcnZpY2UgfSBmcm9tICcuLi9jb21tb24vYWNjZXNzLnNlcnZpY2UnOwppbXBvcnQgeyBBdXRoVXNlciwgQ3VycmVudFVzZXIsIGlzQWRtaW4gfSBmcm9tICcuLi9jb21tb24vYXV0aC11c2VyJzsKaW1wb3J0IHsgcGFnaW5hdGUsIHBhcnNlLCB6UGFnZSB9IGZyb20gJy4uL2NvbW1vbi92YWxpZGF0aW9uJzsKaW1wb3J0IHsgcGFuSGFzaCB9IGZyb20gJy4uL2NvbW1vbi9wYW4taGFzaCc7CmltcG9ydCB7IHBhcnNlQ3N2IH0gZnJvbSAnLi4vY29tbW9uL2Nzdic7Cgpjb25zdCB6QWNjb3VudElucHV0ID0gei5vYmplY3QoewogIGZ1bGxOYW1lOiB6LnN0cmluZygpLnRyaW0oKS5taW4oMiwgJ05hbWUgaXMgcmVxdWlyZWQnKSwKICBwYW46IHouc3RyaW5nKCkudHJpbSgpLnJlZmluZShpc1ZhbGlkUGFuLCAnUEFOIG11c3QgbG9vayBsaWtlIEFCQ0RFMTIzNEYnKSwKICBtb2JpbGU6IHouc3RyaW5nKCkudHJpbSgpLnJlZ2V4KE1PQklMRV9SRUdFWCwgJ0VudGVyIGEgMTAtZGlnaXQgSW5kaWFuIG1vYmlsZSBudW1iZXInKSwKICBlbWFpbDogei5zdHJpbmcoKS50cmltKCkuZW1haWwoKS5vcHRpb25hbCgpLm9yKHoubGl0ZXJhbCgnJykudHJhbnNmb3JtKCgpID0+IHVuZGVmaW5lZCkpLAogIGRhdGVPZkJpcnRoOiB6LmNvZXJjZS5kYXRlKCkub3B0aW9uYWwoKS5vcih6LmxpdGVyYWwoJycpLnRyYW5zZm9ybSgoKSA9PiB1bmRlZmluZWQpKSwKICBhZGRyZXNzOiB6LnN0cmluZygpLnRyaW0oKS5vcHRpb25hbCgpLAogIGJyb2tlcjogei5zdHJpbmcoKS50cmltKCkuZGVmYXVsdCgnQW5nZWwgT25lJyksCiAgY2xpZW50SWQ6IHouc3RyaW5nKCkudHJpbSgpLm1pbigyLCAnQnJva2VyIGNsaWVudCBJRCBpcyByZXF1aXJlZCcpLAogIGJvSWQ6IHouc3RyaW5nKCkudHJpbSgpLm9wdGlvbmFsKCksCiAgYmFua05hbWU6IHouc3RyaW5nKCkudHJpbSgpLm1pbigyLCAnQmFuayBuYW1lIGlzIHJlcXVpcmVkJyksCiAgYWNjb3VudE51bWJlcjogei5zdHJpbmcoKS50cmltKCkucmVnZXgoL15cZHs5LDE4fSQvLCAnQmFuayBhY2NvdW50IG51bWJlciBtdXN0IGJlIDnigJMxOCBkaWdpdHMnKSwKICBpZnNjOiB6LnN0cmluZygpLnRyaW0oKS50b1VwcGVyQ2FzZSgpLnJlZ2V4KElGU0NfUkVHRVgsICdJRlNDIG11c3QgbG9vayBsaWtlIFNCSU4wMDAxMjM0JyksCiAgdXBpSWQ6IHouc3RyaW5nKCkudHJpbSgpLnJlZ2V4KFVQSV9SRUdFWCwgJ0VudGVyIGEgdmFsaWQgVVBJIElEJykub3B0aW9uYWwoKS5vcih6LmxpdGVyYWwoJycpLnRyYW5zZm9ybSgoKSA9PiB1bmRlZmluZWQpKSwKICBhc3NpZ25lZE1hbmFnZXJJZDogei5zdHJpbmcoKS5vcHRpb25hbCgpLAogIGNvbnNlbnRTY29wZTogei5zdHJpbmcoKS50cmltKCkub3B0aW9uYWwoKSwKfSk7CnR5cGUgQWNjb3VudElucHV0ID0gei5pbmZlcjx0eXBlb2YgekFjY291bnRJbnB1dD47Cgpjb25zdCBJTVBPUlRfQ09MVU1OUyA9IFsKICAnZnVsbE5hbWUnLAogICdwYW4nLAogICdtb2JpbGUnLAogICdlbWFpbCcsCiAgJ2RhdGVPZkJpcnRoJywKICAnYWRkcmVzcycsCiAgJ2Jyb2tlcicsCiAgJ2NsaWVudElkJywKICAnYmFua05hbWUnLAogICdhY2NvdW50TnVtYmVyJywKICAnaWZzYycsCiAgJ3VwaUlkJywKICAnYXNzaWduZWRNYW5hZ2VyRW1haWwnLApdOwoKQENvbnRyb2xsZXIoJ2FjY291bnRzJykKZXhwb3J0IGNsYXNzIEFjY291bnRzQ29udHJvbGxlciB7CiAgY29uc3RydWN0b3IoCiAgICBwcml2YXRlIHByaXNtYTogUHJpc21hU2VydmljZSwKICAgIHByaXZhdGUgYXVkaXQ6IEF1ZGl0U2VydmljZSwKICAgIHByaXZhdGUgYWNjZXNzOiBBY2Nlc3NTZXJ2aWNlLAogICkge30KCiAgQEdldCgpCiAgYXN5bmMgbGlzdChAQ3VycmVudFVzZXIoKSB1c2VyOiBBdXRoVXNlciwgQFF1ZXJ5KCkgcXVlcnk6IHVua25vd24pIHsKICAgIGNvbnN0IHEgPSBwYXJzZSgKICAgICAgelBhZ2UuZXh0ZW5kKHsKICAgICAgICBzdGF0dXM6IHouZW51bShbJ0FDVElWRScsICdGUk9aRU4nLCAnU1VTUEVOREVEJywgJ0NMT1NFRCddKS5vcHRpb25hbCgpLAogICAgICAgIG1hbmFnZXJJZDogei5zdHJpbmcoKS5vcHRpb25hbCgpLAogICAgICAgIHNoYXJlZFBvb2xJZDogei5zdHJpbmcoKS5vcHRpb25hbCgpLAogICAgICAgIHVwaTogei5lbnVtKFsnb3duJywgJ3NoYXJlZCcsICdtaXNzaW5nJ10pLm9wdGlvbmFsKCksCiAgICAgICAgaGFzT3BlblRpY2tldHM6IHouY29lcmNlLmJvb2xlYW4oKS5vcHRpb25hbCgpLAogICAgICAgIHNvcnQ6IHouZW51bShbJ25hbWUnLCAndXBkYXRlZCcsICdjb2RlJ10pLmRlZmF1bHQoJ2NvZGUnKSwKICAgICAgfSksCiAgICAgIHF1ZXJ5LAogICAgKTsKICAgIGNvbnN0IHdoZXJlOiBQcmlzbWEuSW52ZXN0b3JXaGVyZUlucHV0ID0gewogICAgICBBTkQ6IFsKICAgICAgICB0aGlzLmFjY2Vzcy5pbnZlc3RvcldoZXJlKHVzZXIpLAogICAgICAgIHEuc3RhdHVzID8geyBzdGF0dXM6IHEuc3RhdHVzIH0gOiB7fSwKICAgICAgICBxLm1hbmFnZXJJZCAmJiBpc0FkbWluKHVzZXIpID8geyBhc3NpZ25lZE1hbmFnZXJJZDogcS5tYW5hZ2VySWQgfSA6IHt9LAogICAgICAgIHEuc2hhcmVkUG9vbElkID8geyBiYW5rQWNjb3VudHM6IHsgc29tZTogeyBpc1ByaW1hcnk6IHRydWUsIC4uLihxLnN0YXR1cyA9PT0gJ0FDVElWRScgPyB7IGlzQWN0aXZlOiB0cnVlIH0gOiB7fSksIHNoYXJlZFVwaUlkOiBxLnNoYXJlZFBvb2xJZCB9IH0gfSA6IHt9LAogICAgICAgIHEudXBpID09PSAnb3duJyA/IHsgYmFua0FjY291bnRzOiB7IHNvbWU6IHsgaXNQcmltYXJ5OiB0cnVlLCB1cGlJZDogeyBub3Q6IG51bGwgfSB9IH0gfSA6IHt9LAogICAgICAgIHEudXBpID09PSAnc2hhcmVkJyA/IHsgYmFua0FjY291bnRzOiB7IHNvbWU6IHsgaXNQcmltYXJ5OiB0cnVlLCBzaGFyZWRVcGlJZDogeyBub3Q6IG51bGwgfSB9IH0gfSA6IHt9LAogICAgICAgIHEudXBpID09PSAnbWlzc2luZycgPyB7IGJhbmtBY2NvdW50czogeyBzb21lOiB7IGlzUHJpbWFyeTogdHJ1ZSwgdXBpSWQ6IG51bGwsIHNoYXJlZFVwaUlkOiBudWxsIH0gfSB9IDoge30sCiAgICAgICAgcS5oYXNPcGVuVGlja2V0cyA/IHsgdGlja2V0czogeyBzb21lOiB7IHN0YXR1czogeyBpbjogWydPUEVOJywgJ0lOX1BST0dSRVNTJywgJ0FXQUlUSU5HX0lORk9STUFUSU9OJ10gfSB9IH0gfSA6IHt9LAogICAgICAgIHEucQogICAgICAgICAgPyB7CiAgICAgICAgICAgICAgT1I6IFsKICAgICAgICAgICAgICAgIHsgZnVsbE5hbWU6IHsgY29udGFpbnM6IHEucSwgbW9kZTogJ2luc2Vuc2l0aXZlJyB9IH0sCiAgICAgICAgICAgICAgICB7IGNvZGU6IHsgY29udGFpbnM6IHEucSwgbW9kZTogJ2luc2Vuc2l0aXZlJyB9IH0sCiAgICAgICAgICAgICAgICB7IG1vYmlsZTogeyBjb250YWluczogcS5xIH0gfSwKICAgICAgICAgICAgICAgIHsgcGFuTWFza2VkOiB7IGNvbnRhaW5zOiBxLnEudG9VcHBlckNhc2UoKSB9IH0sCiAgICAgICAgICAgICAgICB7IGRlbWF0OiB7IGNsaWVudElkOiB7IGNvbnRhaW5zOiBxLnEsIG1vZGU6ICdpbnNlbnNpdGl2ZScgfSB9IH0sCiAgICAgICAgICAgICAgXSwKICAgICAgICAgICAgfQogICAgICAgICAgOiB7fSwKICAgICAgXSwKICAgIH07CiAgICBjb25zdCBvcmRlckJ5OiBQcmlzbWEuSW52ZXN0b3JPcmRlckJ5V2l0aFJlbGF0aW9uSW5wdXQgPQogICAgICBxLnNvcnQgPT09ICduYW1lJyA/IHsgZnVsbE5hbWU6ICdhc2MnIH0gOiBxLnNvcnQgPT09ICd1cGRhdGVkJyA/IHsgdXBkYXRlZEF0OiAnZGVzYycgfSA6IHsgY29kZTogJ2FzYycgfTsKICAgIGNvbnN0IFtyb3dzLCB0b3RhbF0gPSBhd2FpdCBQcm9taXNlLmFsbChbCiAgICAgIHRoaXMucHJpc21hLmludmVzdG9yLmZpbmRNYW55KHsKICAgICAgICB3aGVyZSwKICAgICAgICBvcmRlckJ5LAogICAgICAgIC4uLnBhZ2luYXRlKHEucGFnZSwgcS5wYWdlU2l6ZSksCiAgICAgICAgaW5jbHVkZTogewogICAgICAgICAgZGVtYXQ6IHRydWUsCiAgICAgICAgICBiYW5rQWNjb3VudHM6IHsgd2hlcmU6IHsgaXNQcmltYXJ5OiB0cnVlIH0sIHNlbGVjdDogeyBpZDogdHJ1ZSwgYmFua05hbWU6IHRydWUsIGFjY291bnRNYXNrZWQ6IHRydWUsIHVwaUlkOiB0cnVlLCBzaGFyZWRVcGk6IHsgc2VsZWN0OiB7IHZlcmlmaWVkQmFua0lkOiB0cnVlLCBpc0FjdGl2ZTogdHJ1ZSwgdXBpSWQ6IHRydWUgfSB9IH0gfSwKICAgICAgICAgIGFzc2lnbmVkTWFuYWdlcjogeyBzZWxlY3Q6IHsgaWQ6IHRydWUsIG5hbWU6IHRydWUgfSB9LAogICAgICAgICAgX2NvdW50OiB7CiAgICAgICAgICAgIHNlbGVjdDogewogICAgICAgICAgICAgIGFwcGxpY2F0aW9uczogdHJ1ZSwKICAgICAgICAgICAgICB0aWNrZXRzOiB7IHdoZXJlOiB7IHN0YXR1czogeyBpbjogWydPUEVOJywgJ0lOX1BST0dSRVNTJywgJ0FXQUlUSU5HX0lORk9STUFUSU9OJ10gfSB9IH0sCiAgICAgICAgICAgIH0sCiAgICAgICAgICB9LAogICAgICAgIH0sCiAgICAgIH0pLAogICAgICB0aGlzLnByaXNtYS5pbnZlc3Rvci5jb3VudCh7IHdoZXJlIH0pLAogICAgXSk7CiAgICBjb25zdCBhbGxvdENvdW50cyA9IGF3YWl0IHRoaXMucHJpc21hLmlwb0FwcGxpY2F0aW9uLmdyb3VwQnkoewogICAgICBieTogWydpbnZlc3RvcklkJ10sCiAgICAgIHdoZXJlOiB7IGludmVzdG9ySWQ6IHsgaW46IHJvd3MubWFwKChyKSA9PiByLmlkKSB9LCBhbGxvdG1lbnRTdGF0dXM6IHsgaW46IFsnQUxMT1RURUQnLCAnUEFSVElBTExZX0FMTE9UVEVEJywgJ0NPTkZJUk1FRCddIH0gfSwKICAgICAgX2NvdW50OiB0cnVlLAogICAgfSk7CiAgICBjb25zdCBhbGxvdE1hcCA9IG5ldyBNYXAoYWxsb3RDb3VudHMubWFwKChhKSA9PiBbYS5pbnZlc3RvcklkLCBhLl9jb3VudF0pKTsKICAgIGNvbnN0IGl0ZW1zID0gcm93cy5tYXAoKHsgcGFuSGFzaDogX2gsIC4uLnIgfSkgPT4gKHsgLi4uciwgYmFua0FjY291bnRzOiByLmJhbmtBY2NvdW50cy5tYXAoKHsgc2hhcmVkVXBpLCAuLi5iYW5rIH0pID0+ICh7CiAgICAgIC4uLmJhbmssIHNoYXJlZFVwaTogc2hhcmVkVXBpICYmIHsgdXBpSWQ6IHNoYXJlZFVwaS51cGlJZCwgdXNhYmxlOiBzaGFyZWRVcGkuaXNBY3RpdmUgJiYgc2hhcmVkVXBpLnZlcmlmaWVkQmFua0lkID09PSBiYW5rLmlkIH0sCiAgICB9KSksIGFsbG90bWVudENvdW50OiBhbGxvdE1hcC5nZXQoci5pZCkgPz8gMCB9KSk7CiAgICByZXR1cm4geyBpdGVtcywgdG90YWwsIHBhZ2U6IHEucGFnZSwgcGFnZVNpemU6IHEucGFnZVNpemUgfTsKICB9CgogIEBQb3N0KCkKICBhc3luYyBjcmVhdGUoQEN1cnJlbnRVc2VyKCkgdXNlcjogQXV0aFVzZXIsIEBCb2R5KCkgYm9keTogdW5rbm93bikgewogICAgY29uc3QgaW5wdXQgPSBwYXJzZSh6QWNjb3VudElucHV0LCBib2R5KTsKICAgIGlmICghaXNBZG1pbih1c2VyKSkgaW5wdXQuYXNzaWduZWRNYW5hZ2VySWQgPSB1c2VyLmlkOyAvLyBtYW5hZ2VycyBjYW4gb25seSBjcmVhdGUgZm9yIHRoZW1zZWx2ZXMKICAgIGNvbnN0IGVycm9ycyA9IGF3YWl0IHRoaXMudmFsaWRhdGVVbmlxdWVuZXNzKFtpbnB1dF0pOwogICAgaWYgKGVycm9yc1swXS5sZW5ndGgpIHRocm93IG5ldyBCYWRSZXF1ZXN0RXhjZXB0aW9uKHsgbWVzc2FnZTogJ0R1cGxpY2F0ZSBhY2NvdW50JywgZXJyb3JzOiBlcnJvcnNbMF0gfSk7CiAgICBjb25zdCBpbnYgPSBhd2FpdCB0aGlzLnByaXNtYS4kdHJhbnNhY3Rpb24oYXN5bmMgKHR4KSA9PiB7CiAgICAgIGNvbnN0IGNyZWF0ZWQgPSBhd2FpdCB0aGlzLmluc2VydEFjY291bnQodHgsIGlucHV0LCB1c2VyKTsKICAgICAgYXdhaXQgdGhpcy5hdWRpdC5sb2codXNlciwgJ2ludmVzdG9yLmNyZWF0ZWQnLCAnSW52ZXN0b3InLCBjcmVhdGVkLmlkLCB7IGFmdGVyOiBjcmVhdGVkIH0sIHR4KTsKICAgICAgcmV0dXJuIGNyZWF0ZWQ7CiAgICB9KTsKICAgIHJldHVybiBpbnY7CiAgfQoKICBAR2V0KCdpbXBvcnQvdGVtcGxhdGUnKQogIHRlbXBsYXRlKCkgewogICAgcmV0dXJuIHsKICAgICAgY29sdW1uczogSU1QT1JUX0NPTFVNTlMsCiAgICAgIGV4YW1wbGU6IFsKICAgICAgICAnQXNoYSBQYXRlbCxBQkNERTEyMzRGLDk4NzY1NDMyMTAsYXNoYUBleGFtcGxlLnRlc3QsMTk5MC0wNS0xNCxBaG1lZGFiYWQsQW5nZWwgT25lLEExMjM0NTYsU3RhdGUgQmFuayBvZiBJbmRpYSwxMjM0NTY3ODkwMTIsU0JJTjAwMDEyMzQsYXNoYUBva3NiaSxtYW5hZ2VyQGV4YW1wbGUudGVzdCcsCiAgICAgIF0sCiAgICB9OwogIH0KCiAgQFBvc3QoJ2ltcG9ydC9wcmV2aWV3JykKICBhc3luYyBpbXBvcnRQcmV2aWV3KEBDdXJyZW50VXNlcigpIHVzZXI6IEF1dGhVc2VyLCBAQm9keSgpIGJvZHk6IHVua25vd24pIHsKICAgIGNvbnN0IHsgY3N2IH0gPSBwYXJzZSh6Lm9iamVjdCh7IGNzdjogei5zdHJpbmcoKS5taW4oMSkubWF4KDVfMDAwXzAwMCkgfSksIGJvZHkpOwogICAgY29uc3QgcmVzdWx0ID0gYXdhaXQgdGhpcy52YWxpZGF0ZUltcG9ydChjc3YsIHVzZXIpOwogICAgLy8gTmV2ZXIgZWNobyB0aGUgY2xlYXIgUEFOIGJhY2s7IG9ubHkgdGhlIG1hc2tlZCBmb3JtLgogICAgcmV0dXJuIHsKICAgICAgc3VtbWFyeTogcmVzdWx0LnN1bW1hcnksCiAgICAgIHJvd3M6IHJlc3VsdC5yb3dzLm1hcCgocikgPT4gKHsKICAgICAgICByb3c6IHIucm93LAogICAgICAgIG5hbWU6IHIubmFtZSwKICAgICAgICBwYW5NYXNrZWQ6IHIuaW5wdXQgPyBtYXNrUGFuKHIuaW5wdXQucGFuKSA6IG51bGwsCiAgICAgICAgZXJyb3JzOiByLmVycm9ycywKICAgICAgfSkpLAogICAgfTsKICB9CgogIEBQb3N0KCdpbXBvcnQvY29uZmlybScpCiAgYXN5bmMgaW1wb3J0Q29uZmlybShAQ3VycmVudFVzZXIoKSB1c2VyOiBBdXRoVXNlciwgQEJvZHkoKSBib2R5OiB1bmtub3duKSB7CiAgICBjb25zdCB7IGNzdiwgZmlsZU5hbWUgfSA9IHBhcnNlKHoub2JqZWN0KHsgY3N2OiB6LnN0cmluZygpLm1pbigxKS5tYXgoNV8wMDBfMDAwKSwgZmlsZU5hbWU6IHouc3RyaW5nKCkub3B0aW9uYWwoKSB9KSwgYm9keSk7CiAgICBjb25zdCByZXN1bHQgPSBhd2FpdCB0aGlzLnZhbGlkYXRlSW1wb3J0KGNzdiwgdXNlcik7CiAgICBsZXQgb2sgPSAwOwogICAgYXdhaXQgdGhpcy5wcmlzbWEuJHRyYW5zYWN0aW9uKAogICAgICBhc3luYyAodHgpID0+IHsKICAgICAgICBmb3IgKGNvbnN0IHJvdyBvZiByZXN1bHQucm93cykgewogICAgICAgICAgaWYgKHJvdy5lcnJvcnMubGVuZ3RoIHx8ICFyb3cuaW5wdXQpIGNvbnRpbnVlOwogICAgICAgICAgYXdhaXQgdGhpcy5pbnNlcnRBY2NvdW50KHR4LCByb3cuaW5wdXQsIHVzZXIpOwogICAgICAgICAgb2srKzsKICAgICAgICB9CiAgICAgICAgY29uc3QgZmFpbGVkID0gcmVzdWx0LnJvd3MuZmlsdGVyKChyKSA9PiByLmVycm9ycy5sZW5ndGgpOwogICAgICAgIGNvbnN0IHJ1biA9IGF3YWl0IHR4LmltcG9ydFJ1bi5jcmVhdGUoewogICAgICAgICAgZGF0YTogewogICAgICAgICAgICBraW5kOiAnQUNDT1VOVFMnLAogICAgICAgICAgICBmaWxlTmFtZSwKICAgICAgICAgICAgdG90YWxSb3dzOiByZXN1bHQucm93cy5sZW5ndGgsCiAgICAgICAgICAgIG9rUm93czogb2ssCiAgICAgICAgICAgIGZhaWxlZFJvd3M6IGZhaWxlZC5sZW5ndGgsCiAgICAgICAgICAgIGVycm9yczogZmFpbGVkLm1hcCgocikgPT4gKHsgcm93OiByLnJvdywgZXJyb3JzOiByLmVycm9ycyB9KSksCiAgICAgICAgICAgIGNyZWF0ZWRCeUlkOiB1c2VyLmlkLAogICAgICAgICAgfSwKICAgICAgICB9KTsKICAgICAgICBhd2FpdCB0aGlzLmF1ZGl0LmxvZyh1c2VyLCAnaW52ZXN0b3IuaW1wb3J0ZWQnLCAnSW1wb3J0UnVuJywgcnVuLmlkLCB7IGFmdGVyOiB7IG9rLCBmYWlsZWQ6IGZhaWxlZC5sZW5ndGggfSB9LCB0eCk7CiAgICAgIH0sCiAgICAgIHsgdGltZW91dDogMTIwXzAwMCB9LAogICAgKTsKICAgIHJldHVybiB7CiAgICAgIHRvdGFsUm93czogcmVzdWx0LnJvd3MubGVuZ3RoLAogICAgICBpbXBvcnRlZDogb2ssCiAgICAgIGZhaWxlZDogcmVzdWx0LnJvd3MuZmlsdGVyKChyKSA9PiByLmVycm9ycy5sZW5ndGgpLm1hcCgocikgPT4gKHsgcm93OiByLnJvdywgZXJyb3JzOiByLmVycm9ycyB9KSksCiAgICB9OwogIH0KCiAgQEdldCgnaW1wb3J0L2hpc3RvcnknKQogIGFzeW5jIGltcG9ydEhpc3RvcnkoKSB7CiAgICByZXR1cm4gdGhpcy5wcmlzbWEuaW1wb3J0UnVuLmZpbmRNYW55KHsKICAgICAgd2hlcmU6IHsga2luZDogJ0FDQ09VTlRTJyB9LAogICAgICBvcmRlckJ5OiB7IGNyZWF0ZWRBdDogJ2Rlc2MnIH0sCiAgICAgIHRha2U6IDUwLAogICAgICBpbmNsdWRlOiB7IGNyZWF0ZWRCeTogeyBzZWxlY3Q6IHsgbmFtZTogdHJ1ZSB9IH0gfSwKICAgIH0pOwogIH0KCiAgQEdldCgnOmlkJykKICBhc3luYyBnZXQoQEN1cnJlbnRVc2VyKCkgdXNlcjogQXV0aFVzZXIsIEBQYXJhbSgnaWQnKSBpZDogc3RyaW5nKSB7CiAgICBhd2FpdCB0aGlzLmFjY2Vzcy5hc3NlcnRJbnZlc3Rvcih1c2VyLCBpZCk7CiAgICBjb25zdCBpbnYgPSBhd2FpdCB0aGlzLnByaXNtYS5pbnZlc3Rvci5maW5kVW5pcXVlT3JUaHJvdyh7CiAgICAgIHdoZXJlOiB7IGlkIH0sCiAgICAgIGluY2x1ZGU6IHsKICAgICAgICBkZW1hdDogdHJ1ZSwKICAgICAgICBiYW5rQWNjb3VudHM6IHsgaW5jbHVkZTogeyBzaGFyZWRVcGk6IHsgc2VsZWN0OiB7IGlkOiB0cnVlLCB1cGlJZDogdHJ1ZSwgbGFiZWw6IHRydWUsIHZlcmlmaWVkQmFua0lkOiB0cnVlLCBpc0FjdGl2ZTogdHJ1ZSB9IH0gfSB9LAogICAgICAgIGFzc2lnbmVkTWFuYWdlcjogeyBzZWxlY3Q6IHsgaWQ6IHRydWUsIG5hbWU6IHRydWUgfSB9LAogICAgICAgIHRpY2tldHM6IHsKICAgICAgICAgIHdoZXJlOiB7IHN0YXR1czogeyBpbjogWydPUEVOJywgJ0lOX1BST0dSRVNTJywgJ0FXQUlUSU5HX0lORk9STUFUSU9OJ10gfSB9LAogICAgICAgICAgc2VsZWN0OiB7IGlkOiB0cnVlLCBjb2RlOiB0cnVlLCB0aXRsZTogdHJ1ZSwgcHJpb3JpdHk6IHRydWUsIHN0YXR1czogdHJ1ZSwgY2F0ZWdvcnk6IHRydWUgfSwKICAgICAgICB9LAogICAgICB9LAogICAgfSk7CiAgICBjb25zdCB7IHBhbkhhc2g6IF9oLCAuLi5yZXN0IH0gPSBpbnY7CiAgICByZXR1cm4geyAuLi5yZXN0LCBiYW5rQWNjb3VudHM6IHJlc3QuYmFua0FjY291bnRzLm1hcCgoeyBzaGFyZWRVcGksIC4uLmJhbmsgfSkgPT4gKHsKICAgICAgLi4uYmFuaywgc2hhcmVkVXBpOiBzaGFyZWRVcGkgJiYgeyBpZDogc2hhcmVkVXBpLmlkLCBsYWJlbDogc2hhcmVkVXBpLmxhYmVsLCB1cGlJZDogc2hhcmVkVXBpLnVwaUlkLAogICAgICAgIHVzYWJsZTogc2hhcmVkVXBpLmlzQWN0aXZlICYmIHNoYXJlZFVwaS52ZXJpZmllZEJhbmtJZCA9PT0gYmFuay5pZCB9LAogICAgfSkpIH07CiAgfQoKICBAUGF0Y2goJzppZCcpCiAgYXN5bmMgdXBkYXRlKEBDdXJyZW50VXNlcigpIHVzZXI6IEF1dGhVc2VyLCBAUGFyYW0oJ2lkJykgaWQ6IHN0cmluZywgQEJvZHkoKSBib2R5OiB1bmtub3duKSB7CiAgICBhd2FpdCB0aGlzLmFjY2Vzcy5hc3NlcnRJbnZlc3Rvcih1c2VyLCBpZCk7CiAgICBjb25zdCBiID0gcGFyc2UoCiAgICAgIHoub2JqZWN0KHsKICAgICAgICBmdWxsTmFtZTogei5zdHJpbmcoKS50cmltKCkubWluKDIpLm9wdGlvbmFsKCksCiAgICAgICAgbW9iaWxlOiB6LnN0cmluZygpLnRyaW0oKS5yZWdleChNT0JJTEVfUkVHRVgpLm9wdGlvbmFsKCksCiAgICAgICAgZW1haWw6IHouc3RyaW5nKCkudHJpbSgpLmVtYWlsKCkubnVsbGFibGUoKS5vcHRpb25hbCgpLAogICAgICAgIGFkZHJlc3M6IHouc3RyaW5nKCkudHJpbSgpLm51bGxhYmxlKCkub3B0aW9uYWwoKSwKICAgICAgICBkYXRlT2ZCaXJ0aDogei5jb2VyY2UuZGF0ZSgpLm51bGxhYmxlKCkub3B0aW9uYWwoKSwKICAgICAgICBzdGF0dXM6IHouZW51bShbJ0FDVElWRScsICdGUk9aRU4nLCAnU1VTUEVOREVEJywgJ0NMT1NFRCddKS5vcHRpb25hbCgpLAogICAgICAgIHZlcmlmaWNhdGlvblN0YXR1czogei5lbnVtKFsnUEVORElORycsICdWRVJJRklFRCcsICdSRUpFQ1RFRCddKS5vcHRpb25hbCgpLAogICAgICAgIGNvbnNlbnRTY29wZTogei5zdHJpbmcoKS50cmltKCkubnVsbGFibGUoKS5vcHRpb25hbCgpLAogICAgICAgIGFzc2lnbmVkTWFuYWdlcklkOiB6LnN0cmluZygpLm51bGxhYmxlKCkub3B0aW9uYWwoKSwKICAgICAgICBkZW1hdDogegogICAgICAgICAgLm9iamVjdCh7CiAgICAgICAgICAgIGJyb2tlcjogei5zdHJpbmcoKS50cmltKCkub3B0aW9uYWwoKSwKICAgICAgICAgICAgY2xpZW50SWQ6IHouc3RyaW5nKCkudHJpbSgpLm9wdGlvbmFsKCksCiAgICAgICAgICAgIHN0YXR1czogei5lbnVtKFsnQUNUSVZFJywgJ0ZST1pFTicsICdTVVNQRU5ERUQnLCAnQ0xPU0VEJ10pLm9wdGlvbmFsKCksCiAgICAgICAgICB9KQogICAgICAgICAgLm9wdGlvbmFsKCksCiAgICAgICAgYmFuazogegogICAgICAgICAgLm9iamVjdCh7CiAgICAgICAgICAgIGlkOiB6LnN0cmluZygpLAogICAgICAgICAgICBiYW5rTmFtZTogei5zdHJpbmcoKS50cmltKCkub3B0aW9uYWwoKSwKICAgICAgICAgICAgaWZzYzogei5zdHJpbmcoKS50cmltKCkudG9VcHBlckNhc2UoKS5yZWdleChJRlNDX1JFR0VYKS5vcHRpb25hbCgpLAogICAgICAgICAgICB1cGlJZDogei5zdHJpbmcoKS50cmltKCkucmVnZXgoVVBJX1JFR0VYKS5udWxsYWJsZSgpLm9wdGlvbmFsKCksCiAgICAgICAgICB9KQogICAgICAgICAgLm9wdGlvbmFsKCksCiAgICAgIH0pLAogICAgICBib2R5LAogICAgKTsKICAgIGlmICghaXNBZG1pbih1c2VyKSAmJiBiLmFzc2lnbmVkTWFuYWdlcklkICE9PSB1bmRlZmluZWQpIHsKICAgICAgdGhyb3cgbmV3IEJhZFJlcXVlc3RFeGNlcHRpb24oJ09ubHkgdGhlIFN1cGVyIEFkbWluIGNhbiByZWFzc2lnbiBhY2NvdW50cycpOwogICAgfQogICAgY29uc3QgYmVmb3JlID0gYXdhaXQgdGhpcy5nZXQodXNlciwgaWQpOwogICAgYXdhaXQgdGhpcy5wcmlzbWEuJHRyYW5zYWN0aW9uKGFzeW5jICh0eCkgPT4gewogICAgICBjb25zdCB7IGRlbWF0LCBiYW5rLCAuLi5maWVsZHMgfSA9IGI7CiAgICAgIGF3YWl0IHR4LmludmVzdG9yLnVwZGF0ZSh7CiAgICAgICAgd2hlcmU6IHsgaWQgfSwKICAgICAgICBkYXRhOiB7CiAgICAgICAgICAuLi5maWVsZHMsCiAgICAgICAgICAuLi4oZmllbGRzLmNvbnNlbnRTY29wZSA/IHsgY29uc2VudERhdGU6IG5ldyBEYXRlKCkgfSA6IHt9KSwKICAgICAgICAgIHVwZGF0ZWRCeUlkOiB1c2VyLmlkLAogICAgICAgIH0sCiAgICAgIH0pOwogICAgICBpZiAoZGVtYXQpIGF3YWl0IHR4LmRlbWF0QWNjb3VudC51cGRhdGUoeyB3aGVyZTogeyBpbnZlc3RvcklkOiBpZCB9LCBkYXRhOiBkZW1hdCB9KTsKICAgICAgaWYgKGJhbmspIHsKICAgICAgICBjb25zdCB7IGlkOiBiYW5rSWQsIC4uLmJhbmtEYXRhIH0gPSBiYW5rOwogICAgICAgIGNvbnN0IHIgPSBhd2FpdCB0eC5iYW5rQWNjb3VudC51cGRhdGVNYW55KHsKICAgICAgICAgIHdoZXJlOiB7IGlkOiBiYW5rSWQsIGludmVzdG9ySWQ6IGlkIH0sCiAgICAgICAgICAvLyBTYXZpbmcgdGhlIGhvbGRlcidzIG93biBVUEkgSUQgcmVwbGFjZXMgYW55IHNoYXJlZCBkZWZhdWx0IHBsYWNlaG9sZGVyLgogICAgICAgICAgZGF0YTogYmFua0RhdGEsCiAgICAgICAgfSk7CiAgICAgICAgaWYgKHIuY291bnQgPT09IDApIHRocm93IG5ldyBCYWRSZXF1ZXN0RXhjZXB0aW9uKCdCYW5rIGFjY291bnQgZG9lcyBub3QgYmVsb25nIHRvIHRoaXMgaW52ZXN0b3InKTsKICAgICAgfQogICAgfSk7CiAgICBjb25zdCBhZnRlciA9IGF3YWl0IHRoaXMuZ2V0KHVzZXIsIGlkKTsKICAgIGF3YWl0IHRoaXMuYXVkaXQubG9nKHVzZXIsICdpbnZlc3Rvci51cGRhdGVkJywgJ0ludmVzdG9yJywgaWQsIHsgYmVmb3JlLCBhZnRlciB9KTsKICAgIHJldHVybiBhZnRlcjsKICB9CgogIEBQb3N0KCc6aWQvYmFua3MnKQogIGFzeW5jIGFkZEJhbmsoQEN1cnJlbnRVc2VyKCkgdXNlcjogQXV0aFVzZXIsIEBQYXJhbSgnaWQnKSBpZDogc3RyaW5nLCBAQm9keSgpIGJvZHk6IHVua25vd24pIHsKICAgIGF3YWl0IHRoaXMuYWNjZXNzLmFzc2VydEludmVzdG9yKHVzZXIsIGlkKTsKICAgIGNvbnN0IGIgPSBwYXJzZSgKICAgICAgei5vYmplY3QoewogICAgICAgIGJhbmtOYW1lOiB6LnN0cmluZygpLnRyaW0oKS5taW4oMiksCiAgICAgICAgYWNjb3VudE51bWJlcjogei5zdHJpbmcoKS50cmltKCkucmVnZXgoL15cZHs5LDE4fSQvKSwKICAgICAgICBpZnNjOiB6LnN0cmluZygpLnRyaW0oKS50b1VwcGVyQ2FzZSgpLnJlZ2V4KElGU0NfUkVHRVgpLAogICAgICAgIHVwaUlkOiB6LnN0cmluZygpLnRyaW0oKS5yZWdleChVUElfUkVHRVgpLm9wdGlvbmFsKCksCiAgICAgICAgaXNQcmltYXJ5OiB6LmJvb2xlYW4oKS5kZWZhdWx0KGZhbHNlKSwKICAgICAgfSksCiAgICAgIGJvZHksCiAgICApOwogICAgY29uc3QgYmFuayA9IGF3YWl0IHRoaXMucHJpc21hLiR0cmFuc2FjdGlvbihhc3luYyAodHgpID0+IHsKICAgICAgaWYgKGIuaXNQcmltYXJ5KSBhd2FpdCB0eC5iYW5rQWNjb3VudC51cGRhdGVNYW55KHsgd2hlcmU6IHsgaW52ZXN0b3JJZDogaWQgfSwgZGF0YTogeyBpc1ByaW1hcnk6IGZhbHNlIH0gfSk7CiAgICAgIGNvbnN0IGNyZWF0ZWQgPSBhd2FpdCB0eC5iYW5rQWNjb3VudC5jcmVhdGUoewogICAgICAgIGRhdGE6IHsKICAgICAgICAgIGludmVzdG9ySWQ6IGlkLAogICAgICAgICAgYmFua05hbWU6IGIuYmFua05hbWUsCiAgICAgICAgICBhY2NvdW50TWFza2VkOiBtYXNrQWNjb3VudE51bWJlcihiLmFjY291bnROdW1iZXIpLAogICAgICAgICAgaWZzYzogYi5pZnNjLAogICAgICAgICAgdXBpSWQ6IGIudXBpSWQsCiAgICAgICAgICBpc1ByaW1hcnk6IGIuaXNQcmltYXJ5LAogICAgICAgIH0sCiAgICAgIH0pOwogICAgICBhd2FpdCB0aGlzLmF1ZGl0LmxvZyh1c2VyLCAnYmFuay5jcmVhdGVkJywgJ0JhbmtBY2NvdW50JywgY3JlYXRlZC5pZCwgeyBhZnRlcjogY3JlYXRlZCB9LCB0eCk7CiAgICAgIHJldHVybiBjcmVhdGVkOwogICAgfSk7CiAgICByZXR1cm4gYmFuazsKICB9CgogIEBHZXQoJzppZC9hcHBsaWNhdGlvbnMnKQogIGFzeW5jIGFwcGxpY2F0aW9ucyhAQ3VycmVudFVzZXIoKSB1c2VyOiBBdXRoVXNlciwgQFBhcmFtKCdpZCcpIGlkOiBzdHJpbmcpIHsKICAgIGF3YWl0IHRoaXMuYWNjZXNzLmFzc2VydEludmVzdG9yKHVzZXIsIGlkKTsKICAgIHJldHVybiB0aGlzLnByaXNtYS5pcG9BcHBsaWNhdGlvbi5maW5kTWFueSh7CiAgICAgIHdoZXJlOiB7IGludmVzdG9ySWQ6IGlkIH0sCiAgICAgIG9yZGVyQnk6IHsgY3JlYXRlZEF0OiAnZGVzYycgfSwKICAgICAgaW5jbHVkZTogeyBpcG86IHsgc2VsZWN0OiB7IG5hbWU6IHRydWUsIHN0YXR1czogdHJ1ZSB9IH0sIGFsbG90bWVudDogdHJ1ZSwgZnVuZEJsb2NrOiB0cnVlIH0sCiAgICB9KTsKICB9CgogIEBHZXQoJzppZC9ob2xkaW5ncycpCiAgYXN5bmMgaG9sZGluZ3MoQEN1cnJlbnRVc2VyKCkgdXNlcjogQXV0aFVzZXIsIEBQYXJhbSgnaWQnKSBpZDogc3RyaW5nKSB7CiAgICBhd2FpdCB0aGlzLmFjY2Vzcy5hc3NlcnRJbnZlc3Rvcih1c2VyLCBpZCk7CiAgICByZXR1cm4gdGhpcy5wcmlzbWEuaG9sZGluZy5maW5kTWFueSh7IHdoZXJlOiB7IGludmVzdG9ySWQ6IGlkIH0sIG9yZGVyQnk6IHsgdXBkYXRlZEF0OiAnZGVzYycgfSB9KTsKICB9CgogIEBHZXQoJzppZC9ub3RlcycpCiAgYXN5bmMgbm90ZXMoQEN1cnJlbnRVc2VyKCkgdXNlcjogQXV0aFVzZXIsIEBQYXJhbSgnaWQnKSBpZDogc3RyaW5nKSB7CiAgICBhd2FpdCB0aGlzLmFjY2Vzcy5hc3NlcnRJbnZlc3Rvcih1c2VyLCBpZCk7CiAgICByZXR1cm4gdGhpcy5wcmlzbWEuYWNjb3VudE5vdGUuZmluZE1hbnkoewogICAgICB3aGVyZTogeyBpbnZlc3RvcklkOiBpZCwgLi4uKGlzQWRtaW4odXNlcikgPyB7fSA6IHsgaXNBZG1pbk9ubHk6IGZhbHNlIH0pIH0sCiAgICAgIG9yZGVyQnk6IHsgY3JlYXRlZEF0OiAnZGVzYycgfSwKICAgICAgaW5jbHVkZTogeyBhdXRob3I6IHsgc2VsZWN0OiB7IG5hbWU6IHRydWUgfSB9IH0sCiAgICB9KTsKICB9CgogIEBQb3N0KCc6aWQvbm90ZXMnKQogIGFzeW5jIGFkZE5vdGUoQEN1cnJlbnRVc2VyKCkgdXNlcjogQXV0aFVzZXIsIEBQYXJhbSgnaWQnKSBpZDogc3RyaW5nLCBAQm9keSgpIGJvZHk6IHVua25vd24pIHsKICAgIGF3YWl0IHRoaXMuYWNjZXNzLmFzc2VydEludmVzdG9yKHVzZXIsIGlkKTsKICAgIGNvbnN0IGIgPSBwYXJzZSh6Lm9iamVjdCh7IGJvZHk6IHouc3RyaW5nKCkudHJpbSgpLm1pbigxKS5tYXgoNTAwMCksIGlzQWRtaW5Pbmx5OiB6LmJvb2xlYW4oKS5kZWZhdWx0KGZhbHNlKSB9KSwgYm9keSk7CiAgICBjb25zdCBub3RlID0gYXdhaXQgdGhpcy5wcmlzbWEuYWNjb3VudE5vdGUuY3JlYXRlKHsKICAgICAgZGF0YTogeyBpbnZlc3RvcklkOiBpZCwgYXV0aG9ySWQ6IHVzZXIuaWQsIGJvZHk6IGIuYm9keSwgaXNBZG1pbk9ubHk6IGlzQWRtaW4odXNlcikgJiYgYi5pc0FkbWluT25seSB9LAogICAgfSk7CiAgICBhd2FpdCB0aGlzLmF1ZGl0LmxvZyh1c2VyLCAnbm90ZS5jcmVhdGVkJywgJ0ludmVzdG9yJywgaWQsIHsgYWZ0ZXI6IHsgbm90ZUlkOiBub3RlLmlkIH0gfSk7CiAgICByZXR1cm4gbm90ZTsKICB9CgogIEBHZXQoJzppZC9hY3Rpdml0eScpCiAgYXN5bmMgYWN0aXZpdHkoQEN1cnJlbnRVc2VyKCkgdXNlcjogQXV0aFVzZXIsIEBQYXJhbSgnaWQnKSBpZDogc3RyaW5nKSB7CiAgICBhd2FpdCB0aGlzLmFjY2Vzcy5hc3NlcnRJbnZlc3Rvcih1c2VyLCBpZCk7CiAgICByZXR1cm4gdGhpcy5wcmlzbWEuYXVkaXRFdmVudC5maW5kTWFueSh7CiAgICAgIHdoZXJlOiB7IGVudGl0eVR5cGU6ICdJbnZlc3RvcicsIGVudGl0eUlkOiBpZCB9LAogICAgICBvcmRlckJ5OiB7IGNyZWF0ZWRBdDogJ2Rlc2MnIH0sCiAgICAgIHRha2U6IDEwMCwKICAgICAgaW5jbHVkZTogeyBhY3RvcjogeyBzZWxlY3Q6IHsgbmFtZTogdHJ1ZSB9IH0gfSwKICAgIH0pOwogIH0KCiAgLy8g4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSAIGhlbHBlcnMg4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSACgogIHByaXZhdGUgYXN5bmMgaW5zZXJ0QWNjb3VudCh0eDogUHJpc21hLlRyYW5zYWN0aW9uQ2xpZW50LCBpbnB1dDogQWNjb3VudElucHV0LCB1c2VyOiBBdXRoVXNlcikgewogICAgY29uc3QgY29kZSA9IGF3YWl0IHRoaXMucHJpc21hLm5leHRDb2RlKHR4LCAnSU5WJywgNSk7CiAgICByZXR1cm4gdHguaW52ZXN0b3IuY3JlYXRlKHsKICAgICAgZGF0YTogewogICAgICAgIGNvZGUsCiAgICAgICAgZnVsbE5hbWU6IGlucHV0LmZ1bGxOYW1lLAogICAgICAgIHBhbkhhc2g6IHBhbkhhc2goaW5wdXQucGFuKSwKICAgICAgICBwYW5NYXNrZWQ6IG1hc2tQYW4oaW5wdXQucGFuKSwKICAgICAgICBtb2JpbGU6IGlucHV0Lm1vYmlsZSwKICAgICAgICBlbWFpbDogaW5wdXQuZW1haWwsCiAgICAgICAgZGF0ZU9mQmlydGg6IGlucHV0LmRhdGVPZkJpcnRoLAogICAgICAgIGFkZHJlc3M6IGlucHV0LmFkZHJlc3MsCiAgICAgICAgY29uc2VudFNjb3BlOiBpbnB1dC5jb25zZW50U2NvcGUsCiAgICAgICAgY29uc2VudERhdGU6IGlucHV0LmNvbnNlbnRTY29wZSA/IG5ldyBEYXRlKCkgOiB1bmRlZmluZWQsCiAgICAgICAgYXNzaWduZWRNYW5hZ2VySWQ6IGlucHV0LmFzc2lnbmVkTWFuYWdlcklkLAogICAgICAgIGNyZWF0ZWRCeUlkOiB1c2VyLmlkLAogICAgICAgIGRlbWF0OiB7IGNyZWF0ZTogeyBicm9rZXI6IGlucHV0LmJyb2tlciwgY2xpZW50SWQ6IGlucHV0LmNsaWVudElkLCBib0lkTWFza2VkOiBpbnB1dC5ib0lkID8gbWFza0FjY291bnROdW1iZXIoaW5wdXQuYm9JZCkgOiB1bmRlZmluZWQgfSB9LAogICAgICAgIGJhbmtBY2NvdW50czogewogICAgICAgICAgY3JlYXRlOiB7CiAgICAgICAgICAgIGJhbmtOYW1lOiBpbnB1dC5iYW5rTmFtZSwKICAgICAgICAgICAgYWNjb3VudE1hc2tlZDogbWFza0FjY291bnROdW1iZXIoaW5wdXQuYWNjb3VudE51bWJlciksCiAgICAgICAgICAgIGlmc2M6IGlucHV0Lmlmc2MsCiAgICAgICAgICAgIHVwaUlkOiBpbnB1dC51cGlJZCwKICAgICAgICAgICAgaXNQcmltYXJ5OiB0cnVlLAogICAgICAgICAgfSwKICAgICAgICB9LAogICAgICB9LAogICAgICBpbmNsdWRlOiB7IGRlbWF0OiB0cnVlLCBiYW5rQWNjb3VudHM6IHRydWUgfSwKICAgIH0pOwogIH0KCiAgLyoqIFBlci1yb3cgZHVwbGljYXRlIGNoZWNrcyBhZ2FpbnN0IHRoZSBkYXRhYmFzZSBhbmQgd2l0aGluIHRoZSBiYXRjaCBpdHNlbGYuICovCiAgcHJpdmF0ZSBhc3luYyB2YWxpZGF0ZVVuaXF1ZW5lc3MoaW5wdXRzOiBBY2NvdW50SW5wdXRbXSk6IFByb21pc2U8c3RyaW5nW11bXT4gewogICAgY29uc3QgaGFzaGVzID0gaW5wdXRzLm1hcCgoaSkgPT4gcGFuSGFzaChpLnBhbikpOwogICAgY29uc3QgW3BhbkhpdHMsIGNsaWVudEhpdHNdID0gYXdhaXQgUHJvbWlzZS5hbGwoWwogICAgICB0aGlzLnByaXNtYS5pbnZlc3Rvci5maW5kTWFueSh7IHdoZXJlOiB7IHBhbkhhc2g6IHsgaW46IGhhc2hlcyB9IH0sIHNlbGVjdDogeyBwYW5IYXNoOiB0cnVlLCBjb2RlOiB0cnVlIH0gfSksCiAgICAgIHRoaXMucHJpc21hLmRlbWF0QWNjb3VudC5maW5kTWFueSh7CiAgICAgICAgd2hlcmU6IHsgT1I6IGlucHV0cy5tYXAoKGkpID0+ICh7IGJyb2tlcjogaS5icm9rZXIsIGNsaWVudElkOiBpLmNsaWVudElkIH0pKSB9LAogICAgICAgIHNlbGVjdDogeyBicm9rZXI6IHRydWUsIGNsaWVudElkOiB0cnVlIH0sCiAgICAgIH0pLAogICAgXSk7CiAgICBjb25zdCBwYW5TZXQgPSBuZXcgTWFwKHBhbkhpdHMubWFwKChwKSA9PiBbcC5wYW5IYXNoLCBwLmNvZGVdKSk7CiAgICBjb25zdCBjbGllbnRTZXQgPSBuZXcgU2V0KGNsaWVudEhpdHMubWFwKChjKSA9PiBgJHtjLmJyb2tlcn18JHtjLmNsaWVudElkfWApKTsKICAgIGNvbnN0IHNlZW5QYW4gPSBuZXcgTWFwPHN0cmluZywgbnVtYmVyPigpOwogICAgY29uc3Qgc2VlbkNsaWVudCA9IG5ldyBNYXA8c3RyaW5nLCBudW1iZXI+KCk7CiAgICByZXR1cm4gaW5wdXRzLm1hcCgoaW5wLCBpZHgpID0+IHsKICAgICAgY29uc3QgZXJyczogc3RyaW5nW10gPSBbXTsKICAgICAgY29uc3QgaCA9IGhhc2hlc1tpZHhdOwogICAgICBjb25zdCBjayA9IGAke2lucC5icm9rZXJ9fCR7aW5wLmNsaWVudElkfWA7CiAgICAgIGlmIChwYW5TZXQuaGFzKGgpKSBlcnJzLnB1c2goYFBBTiBhbHJlYWR5IGV4aXN0cyAoYWNjb3VudCAke3BhblNldC5nZXQoaCl9KWApOwogICAgICBpZiAoY2xpZW50U2V0LmhhcyhjaykpIGVycnMucHVzaCgnQnJva2VyIGNsaWVudCBJRCBhbHJlYWR5IGV4aXN0cycpOwogICAgICBpZiAoc2VlblBhbi5oYXMoaCkpIGVycnMucHVzaChgRHVwbGljYXRlIFBBTiBvZiByb3cgJHtzZWVuUGFuLmdldChoKSEgKyAyfSBpbiB0aGlzIGZpbGVgKTsKICAgICAgaWYgKHNlZW5DbGllbnQuaGFzKGNrKSkgZXJycy5wdXNoKGBEdXBsaWNhdGUgY2xpZW50IElEIG9mIHJvdyAke3NlZW5DbGllbnQuZ2V0KGNrKSEgKyAyfSBpbiB0aGlzIGZpbGVgKTsKICAgICAgc2VlblBhbi5zZXQoaCwgc2VlblBhbi5nZXQoaCkgPz8gaWR4KTsKICAgICAgc2VlbkNsaWVudC5zZXQoY2ssIHNlZW5DbGllbnQuZ2V0KGNrKSA/PyBpZHgpOwogICAgICByZXR1cm4gZXJyczsKICAgIH0pOwogIH0KCiAgcHJpdmF0ZSBhc3luYyB2YWxpZGF0ZUltcG9ydChjc3Y6IHN0cmluZywgdXNlcjogQXV0aFVzZXIpIHsKICAgIGNvbnN0IHsgaGVhZGVycywgcm93cyB9ID0gcGFyc2VDc3YoY3N2KTsKICAgIGNvbnN0IG1pc3NpbmcgPSBbJ2Z1bGxOYW1lJywgJ3BhbicsICdtb2JpbGUnLCAnY2xpZW50SWQnLCAnYmFua05hbWUnLCAnYWNjb3VudE51bWJlcicsICdpZnNjJ10uZmlsdGVyKChjKSA9PiAhaGVhZGVycy5pbmNsdWRlcyhjKSk7CiAgICBpZiAobWlzc2luZy5sZW5ndGgpIHRocm93IG5ldyBCYWRSZXF1ZXN0RXhjZXB0aW9uKGBNaXNzaW5nIHJlcXVpcmVkIGNvbHVtbnM6ICR7bWlzc2luZy5qb2luKCcsICcpfWApOwogICAgaWYgKHJvd3MubGVuZ3RoID4gNTAwMCkgdGhyb3cgbmV3IEJhZFJlcXVlc3RFeGNlcHRpb24oJ0Egc2luZ2xlIGltcG9ydCBjYW4gY29udGFpbiBhdCBtb3N0IDUsMDAwIHJvd3MnKTsKCiAgICBjb25zdCBtYW5hZ2VycyA9IGF3YWl0IHRoaXMucHJpc21hLnVzZXIuZmluZE1hbnkoeyB3aGVyZTogeyBzdGF0dXM6ICdBQ1RJVkUnIH0sIHNlbGVjdDogeyBpZDogdHJ1ZSwgZW1haWw6IHRydWUgfSB9KTsKICAgIGNvbnN0IG1nckJ5RW1haWwgPSBuZXcgTWFwKG1hbmFnZXJzLm1hcCgobSkgPT4gW20uZW1haWwudG9Mb3dlckNhc2UoKSwgbS5pZF0pKTsKCiAgICBjb25zdCBwYXJzZWQgPSByb3dzLm1hcCgociwgaWR4KSA9PiB7CiAgICAgIGNvbnN0IGVycm9yczogc3RyaW5nW10gPSBbXTsKICAgICAgY29uc3QgbWdyRW1haWwgPSByLmFzc2lnbmVkTWFuYWdlckVtYWlsPy50b0xvd2VyQ2FzZSgpOwogICAgICBpZiAobWdyRW1haWwgJiYgIW1nckJ5RW1haWwuaGFzKG1nckVtYWlsKSkgZXJyb3JzLnB1c2goYFVua25vd24gZW1wbG95ZWUgIiR7ci5hc3NpZ25lZE1hbmFnZXJFbWFpbH0iYCk7CiAgICAgIGNvbnN0IHJlcyA9IHpBY2NvdW50SW5wdXQuc2FmZVBhcnNlKHsKICAgICAgICAuLi5yLAogICAgICAgIGJyb2tlcjogci5icm9rZXIgfHwgJ0FuZ2VsIE9uZScsCiAgICAgICAgYXNzaWduZWRNYW5hZ2VySWQ6IGlzQWRtaW4odXNlcikgPyAobWdyRW1haWwgPyBtZ3JCeUVtYWlsLmdldChtZ3JFbWFpbCkgOiB1bmRlZmluZWQpIDogdXNlci5pZCwKICAgICAgfSk7CiAgICAgIGlmICghcmVzLnN1Y2Nlc3MpIGVycm9ycy5wdXNoKC4uLnJlcy5lcnJvci5pc3N1ZXMubWFwKChpKSA9PiBgJHtpLnBhdGguam9pbignLicpfTogJHtpLm1lc3NhZ2V9YCkpOwogICAgICByZXR1cm4geyByb3c6IGlkeCArIDIsIGVycm9ycywgaW5wdXQ6IHJlcy5zdWNjZXNzID8gcmVzLmRhdGEgOiB1bmRlZmluZWQsIG5hbWU6IHIuZnVsbE5hbWUgfTsKICAgIH0pOwoKICAgIGNvbnN0IHZhbGlkID0gcGFyc2VkLmZpbHRlcigocCkgPT4gcC5pbnB1dCk7CiAgICBjb25zdCBkdXBFcnJvcnMgPSB2YWxpZC5sZW5ndGggPyBhd2FpdCB0aGlzLnZhbGlkYXRlVW5pcXVlbmVzcyh2YWxpZC5tYXAoKHApID0+IHAuaW5wdXQhKSkgOiBbXTsKICAgIHZhbGlkLmZvckVhY2goKHAsIGkpID0+IHAuZXJyb3JzLnB1c2goLi4uZHVwRXJyb3JzW2ldKSk7CgogICAgcmV0dXJuIHsKICAgICAgcm93czogcGFyc2VkLAogICAgICBzdW1tYXJ5OiB7CiAgICAgICAgdG90YWw6IHBhcnNlZC5sZW5ndGgsCiAgICAgICAgdmFsaWQ6IHBhcnNlZC5maWx0ZXIoKHApID0+IHAuZXJyb3JzLmxlbmd0aCA9PT0gMCkubGVuZ3RoLAogICAgICAgIGludmFsaWQ6IHBhcnNlZC5maWx0ZXIoKHApID0+IHAuZXJyb3JzLmxlbmd0aCA+IDApLmxlbmd0aCwKICAgICAgfSwKICAgIH07CiAgfQp9CgpATW9kdWxlKHsgY29udHJvbGxlcnM6IFtBY2NvdW50c0NvbnRyb2xsZXJdIH0pCmV4cG9ydCBjbGFzcyBBY2NvdW50c01vZHVsZSB7fQo=
+import { BadRequestException, Body, Controller, Get, Module, Param, Patch, Post, Query } from '@nestjs/common';
+import { Prisma } from '@ipo/database';
+import { IFSC_REGEX, isValidPan, maskAccountNumber, maskPan, MOBILE_REGEX, UPI_REGEX } from '@ipo/shared';
+import { z } from 'zod';
+import { PrismaService } from '../common/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { AccessService } from '../common/access.service';
+import { AuthUser, CurrentUser, isAdmin } from '../common/auth-user';
+import { paginate, parse, zPage } from '../common/validation';
+import { panHash } from '../common/pan-hash';
+import { parseCsv } from '../common/csv';
+
+const zAccountInput = z.object({
+  fullName: z.string().trim().min(2, 'Name is required'),
+  pan: z.string().trim().refine(isValidPan, 'PAN must look like ABCDE1234F'),
+  mobile: z.string().trim().regex(MOBILE_REGEX, 'Enter a 10-digit Indian mobile number'),
+  email: z.string().trim().email().optional().or(z.literal('').transform(() => undefined)),
+  dateOfBirth: z.coerce.date().optional().or(z.literal('').transform(() => undefined)),
+  address: z.string().trim().optional(),
+  broker: z.string().trim().default('Angel One'),
+  clientId: z.string().trim().min(2, 'Broker client ID is required'),
+  boId: z.string().trim().optional(),
+  bankName: z.string().trim().min(2, 'Bank name is required'),
+  accountNumber: z.string().trim().regex(/^\d{9,18}$/, 'Bank account number must be 9–18 digits'),
+  ifsc: z.string().trim().toUpperCase().regex(IFSC_REGEX, 'IFSC must look like SBIN0001234'),
+  upiId: z.string().trim().regex(UPI_REGEX, 'Enter a valid UPI ID').optional().or(z.literal('').transform(() => undefined)),
+  assignedManagerId: z.string().optional(),
+  consentScope: z.string().trim().optional(),
+});
+type AccountInput = z.infer<typeof zAccountInput>;
+
+const IMPORT_COLUMNS = [
+  'fullName',
+  'pan',
+  'mobile',
+  'email',
+  'dateOfBirth',
+  'address',
+  'broker',
+  'clientId',
+  'bankName',
+  'accountNumber',
+  'ifsc',
+  'upiId',
+  'assignedManagerEmail',
+];
+
+@Controller('accounts')
+export class AccountsController {
+  constructor(
+    private prisma: PrismaService,
+    private audit: AuditService,
+    private access: AccessService,
+  ) {}
+
+  @Get()
+  async list(@CurrentUser() user: AuthUser, @Query() query: unknown) {
+    const q = parse(
+      zPage.extend({
+        status: z.enum(['ACTIVE', 'FROZEN', 'SUSPENDED', 'CLOSED']).optional(),
+        managerId: z.string().optional(),
+        sharedPoolId: z.string().optional(),
+        upi: z.enum(['own', 'shared', 'missing']).optional(),
+        hasOpenTickets: z.coerce.boolean().optional(),
+        sort: z.enum(['name', 'updated', 'code']).default('code'),
+      }),
+      query,
+    );
+    const where: Prisma.InvestorWhereInput = {
+      AND: [
+        this.access.investorWhere(user),
+        q.status ? { status: q.status } : {},
+        q.managerId && isAdmin(user) ? { assignedManagerId: q.managerId } : {},
+        q.sharedPoolId ? { bankAccounts: { some: { isPrimary: true, ...(q.status === 'ACTIVE' ? { isActive: true } : {}), sharedUpiId: q.sharedPoolId } } } : {},
+        q.upi === 'own' ? { bankAccounts: { some: { isPrimary: true, upiId: { not: null } } } } : {},
+        q.upi === 'shared' ? { bankAccounts: { some: { isPrimary: true, sharedUpiId: { not: null } } } } : {},
+        q.upi === 'missing' ? { bankAccounts: { some: { isPrimary: true, upiId: null, sharedUpiId: null } } } : {},
+        q.hasOpenTickets ? { tickets: { some: { status: { in: ['OPEN', 'IN_PROGRESS', 'AWAITING_INFORMATION'] } } } } : {},
+        q.q
+          ? {
+              OR: [
+                { fullName: { contains: q.q, mode: 'insensitive' } },
+                { code: { contains: q.q, mode: 'insensitive' } },
+                { mobile: { contains: q.q } },
+                { panMasked: { contains: q.q.toUpperCase() } },
+                { demat: { clientId: { contains: q.q, mode: 'insensitive' } } },
+              ],
+            }
+          : {},
+      ],
+    };
+    const orderBy: Prisma.InvestorOrderByWithRelationInput =
+      q.sort === 'name' ? { fullName: 'asc' } : q.sort === 'updated' ? { updatedAt: 'desc' } : { code: 'asc' };
+    const [rows, total] = await Promise.all([
+      this.prisma.investor.findMany({
+        where,
+        orderBy,
+        ...paginate(q.page, q.pageSize),
+        include: {
+          demat: true,
+          bankAccounts: { where: { isPrimary: true }, select: { id: true, bankName: true, accountMasked: true, upiId: true, sharedUpi: { select: { verifiedBankId: true, isActive: true, upiId: true } } } },
+          assignedManager: { select: { id: true, name: true } },
+          _count: {
+            select: {
+              applications: true,
+              tickets: { where: { status: { in: ['OPEN', 'IN_PROGRESS', 'AWAITING_INFORMATION'] } } },
+            },
+          },
+        },
+      }),
+      this.prisma.investor.count({ where }),
+    ]);
+    const allotCounts = await this.prisma.ipoApplication.groupBy({
+      by: ['investorId'],
+      where: { investorId: { in: rows.map((r) => r.id) }, allotmentStatus: { in: ['ALLOTTED', 'PARTIALLY_ALLOTTED', 'CONFIRMED'] } },
+      _count: true,
+    });
+    const allotMap = new Map(allotCounts.map((a) => [a.investorId, a._count]));
+    const items = rows.map(({ panHash: _h, ...r }) => ({ ...r, bankAccounts: r.bankAccounts.map(({ sharedUpi, ...bank }) => ({
+      ...bank, sharedUpi: sharedUpi && { upiId: sharedUpi.upiId, usable: sharedUpi.isActive && sharedUpi.verifiedBankId === bank.id },
+    })), allotmentCount: allotMap.get(r.id) ?? 0 }));
+    return { items, total, page: q.page, pageSize: q.pageSize };
+  }
+
+  @Post()
+  async create(@CurrentUser() user: AuthUser, @Body() body: unknown) {
+    const input = parse(zAccountInput, body);
+    if (!isAdmin(user)) input.assignedManagerId = user.id; // managers can only create for themselves
+    const errors = await this.validateUniqueness([input]);
+    if (errors[0].length) throw new BadRequestException({ message: 'Duplicate account', errors: errors[0] });
+    const inv = await this.prisma.$transaction(async (tx) => {
+      const created = await this.insertAccount(tx, input, user);
+      await this.audit.log(user, 'investor.created', 'Investor', created.id, { after: created }, tx);
+      return created;
+    });
+    return inv;
+  }
+
+  @Get('import/template')
+  template() {
+    return {
+      columns: IMPORT_COLUMNS,
+      example: [
+        'Asha Patel,ABCDE1234F,9876543210,asha@example.test,1990-05-14,Ahmedabad,Angel One,A123456,State Bank of India,123456789012,SBIN0001234,asha@oksbi,manager@example.test',
+      ],
+    };
+  }
+
+  @Post('import/preview')
+  async importPreview(@CurrentUser() user: AuthUser, @Body() body: unknown) {
+    const { csv } = parse(z.object({ csv: z.string().min(1).max(5_000_000) }), body);
+    const result = await this.validateImport(csv, user);
+    // Never echo the clear PAN back; only the masked form.
+    return {
+      summary: result.summary,
+      rows: result.rows.map((r) => ({
+        row: r.row,
+        name: r.name,
+        panMasked: r.input ? maskPan(r.input.pan) : null,
+        errors: r.errors,
+      })),
+    };
+  }
+
+  @Post('import/confirm')
+  async importConfirm(@CurrentUser() user: AuthUser, @Body() body: unknown) {
+    const { csv, fileName } = parse(z.object({ csv: z.string().min(1).max(5_000_000), fileName: z.string().optional() }), body);
+    const result = await this.validateImport(csv, user);
+    let ok = 0;
+    await this.prisma.$transaction(
+      async (tx) => {
+        for (const row of result.rows) {
+          if (row.errors.length || !row.input) continue;
+          await this.insertAccount(tx, row.input, user);
+          ok++;
+        }
+        const failed = result.rows.filter((r) => r.errors.length);
+        const run = await tx.importRun.create({
+          data: {
+            kind: 'ACCOUNTS',
+            fileName,
+            totalRows: result.rows.length,
+            okRows: ok,
+            failedRows: failed.length,
+            errors: failed.map((r) => ({ row: r.row, errors: r.errors })),
+            createdById: user.id,
+          },
+        });
+        await this.audit.log(user, 'investor.imported', 'ImportRun', run.id, { after: { ok, failed: failed.length } }, tx);
+      },
+      { timeout: 120_000 },
+    );
+    return {
+      totalRows: result.rows.length,
+      imported: ok,
+      failed: result.rows.filter((r) => r.errors.length).map((r) => ({ row: r.row, errors: r.errors })),
+    };
+  }
+
+  @Get('import/history')
+  async importHistory() {
+    return this.prisma.importRun.findMany({
+      where: { kind: 'ACCOUNTS' },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: { createdBy: { select: { name: true } } },
+    });
+  }
+
+  @Get(':id')
+  async get(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    await this.access.assertInvestor(user, id);
+    const inv = await this.prisma.investor.findUniqueOrThrow({
+      where: { id },
+      include: {
+        demat: true,
+        bankAccounts: { include: { sharedUpi: { select: { id: true, upiId: true, label: true, verifiedBankId: true, isActive: true } } } },
+        assignedManager: { select: { id: true, name: true } },
+        tickets: {
+          where: { status: { in: ['OPEN', 'IN_PROGRESS', 'AWAITING_INFORMATION'] } },
+          select: { id: true, code: true, title: true, priority: true, status: true, category: true },
+        },
+      },
+    });
+    const { panHash: _h, ...rest } = inv;
+    return { ...rest, bankAccounts: rest.bankAccounts.map(({ sharedUpi, ...bank }) => ({
+      ...bank, sharedUpi: sharedUpi && { id: sharedUpi.id, label: sharedUpi.label, upiId: sharedUpi.upiId,
+        usable: sharedUpi.isActive && sharedUpi.verifiedBankId === bank.id },
+    })) };
+  }
+
+  @Patch(':id')
+  async update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
+    await this.access.assertInvestor(user, id);
+    const b = parse(
+      z.object({
+        fullName: z.string().trim().min(2).optional(),
+        mobile: z.string().trim().regex(MOBILE_REGEX).optional(),
+        email: z.string().trim().email().nullable().optional(),
+        address: z.string().trim().nullable().optional(),
+        dateOfBirth: z.coerce.date().nullable().optional(),
+        status: z.enum(['ACTIVE', 'FROZEN', 'SUSPENDED', 'CLOSED']).optional(),
+        verificationStatus: z.enum(['PENDING', 'VERIFIED', 'REJECTED']).optional(),
+        consentScope: z.string().trim().nullable().optional(),
+        assignedManagerId: z.string().nullable().optional(),
+        demat: z
+          .object({
+            broker: z.string().trim().optional(),
+            clientId: z.string().trim().optional(),
+            status: z.enum(['ACTIVE', 'FROZEN', 'SUSPENDED', 'CLOSED']).optional(),
+          })
+          .optional(),
+        bank: z
+          .object({
+            id: z.string(),
+            bankName: z.string().trim().optional(),
+            ifsc: z.string().trim().toUpperCase().regex(IFSC_REGEX).optional(),
+            upiId: z.string().trim().regex(UPI_REGEX).nullable().optional(),
+          })
+          .optional(),
+      }),
+      body,
+    );
+    if (!isAdmin(user) && b.assignedManagerId !== undefined) {
+      throw new BadRequestException('Only the Super Admin can reassign accounts');
+    }
+    const before = await this.get(user, id);
+    await this.prisma.$transaction(async (tx) => {
+      const { demat, bank, ...fields } = b;
+      await tx.investor.update({
+        where: { id },
+        data: {
+          ...fields,
+          ...(fields.consentScope ? { consentDate: new Date() } : {}),
+          updatedById: user.id,
+        },
+      });
+      if (demat) await tx.dematAccount.update({ where: { investorId: id }, data: demat });
+      if (bank) {
+        const { id: bankId, ...bankData } = bank;
+        const r = await tx.bankAccount.updateMany({
+          where: { id: bankId, investorId: id },
+          // Saving the holder's own UPI ID replaces any shared default placeholder.
+          data: bankData,
+        });
+        if (r.count === 0) throw new BadRequestException('Bank account does not belong to this investor');
+      }
+    });
+    const after = await this.get(user, id);
+    await this.audit.log(user, 'investor.updated', 'Investor', id, { before, after });
+    return after;
+  }
+
+  @Post(':id/banks')
+  async addBank(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
+    await this.access.assertInvestor(user, id);
+    const b = parse(
+      z.object({
+        bankName: z.string().trim().min(2),
+        accountNumber: z.string().trim().regex(/^\d{9,18}$/),
+        ifsc: z.string().trim().toUpperCase().regex(IFSC_REGEX),
+        upiId: z.string().trim().regex(UPI_REGEX).optional(),
+        isPrimary: z.boolean().default(false),
+      }),
+      body,
+    );
+    const bank = await this.prisma.$transaction(async (tx) => {
+      if (b.isPrimary) await tx.bankAccount.updateMany({ where: { investorId: id }, data: { isPrimary: false } });
+      const created = await tx.bankAccount.create({
+        data: {
+          investorId: id,
+          bankName: b.bankName,
+          accountMasked: maskAccountNumber(b.accountNumber),
+          ifsc: b.ifsc,
+          upiId: b.upiId,
+          isPrimary: b.isPrimary,
+        },
+      });
+      await this.audit.log(user, 'bank.created', 'BankAccount', created.id, { after: created }, tx);
+      return created;
+    });
+    return bank;
+  }
+
+  @Get(':id/applications')
+  async applications(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    await this.access.assertInvestor(user, id);
+    return this.prisma.ipoApplication.findMany({
+      where: { investorId: id },
+      orderBy: { createdAt: 'desc' },
+      include: { ipo: { select: { name: true, status: true } }, allotment: true, fundBlock: true },
+    });
+  }
+
+  @Get(':id/holdings')
+  async holdings(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    await this.access.assertInvestor(user, id);
+    return this.prisma.holding.findMany({ where: { investorId: id }, orderBy: { updatedAt: 'desc' } });
+  }
+
+  @Get(':id/notes')
+  async notes(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    await this.access.assertInvestor(user, id);
+    return this.prisma.accountNote.findMany({
+      where: { investorId: id, ...(isAdmin(user) ? {} : { isAdminOnly: false }) },
+      orderBy: { createdAt: 'desc' },
+      include: { author: { select: { name: true } } },
+    });
+  }
+
+  @Post(':id/notes')
+  async addNote(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
+    await this.access.assertInvestor(user, id);
+    const b = parse(z.object({ body: z.string().trim().min(1).max(5000), isAdminOnly: z.boolean().default(false) }), body);
+    const note = await this.prisma.accountNote.create({
+      data: { investorId: id, authorId: user.id, body: b.body, isAdminOnly: isAdmin(user) && b.isAdminOnly },
+    });
+    await this.audit.log(user, 'note.created', 'Investor', id, { after: { noteId: note.id } });
+    return note;
+  }
+
+  @Get(':id/activity')
+  async activity(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    await this.access.assertInvestor(user, id);
+    return this.prisma.auditEvent.findMany({
+      where: { entityType: 'Investor', entityId: id },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: { actor: { select: { name: true } } },
+    });
+  }
+
+  // ───────────── helpers ─────────────
+
+  private async insertAccount(tx: Prisma.TransactionClient, input: AccountInput, user: AuthUser) {
+    const code = await this.prisma.nextCode(tx, 'INV', 5);
+    return tx.investor.create({
+      data: {
+        code,
+        fullName: input.fullName,
+        panHash: panHash(input.pan),
+        panMasked: maskPan(input.pan),
+        mobile: input.mobile,
+        email: input.email,
+        dateOfBirth: input.dateOfBirth,
+        address: input.address,
+        consentScope: input.consentScope,
+        consentDate: input.consentScope ? new Date() : undefined,
+        assignedManagerId: input.assignedManagerId,
+        createdById: user.id,
+        demat: { create: { broker: input.broker, clientId: input.clientId, boIdMasked: input.boId ? maskAccountNumber(input.boId) : undefined } },
+        bankAccounts: {
+          create: {
+            bankName: input.bankName,
+            accountMasked: maskAccountNumber(input.accountNumber),
+            ifsc: input.ifsc,
+            upiId: input.upiId,
+            isPrimary: true,
+          },
+        },
+      },
+      include: { demat: true, bankAccounts: true },
+    });
+  }
+
+  /** Per-row duplicate checks against the database and within the batch itself. */
+  private async validateUniqueness(inputs: AccountInput[]): Promise<string[][]> {
+    const hashes = inputs.map((i) => panHash(i.pan));
+    const [panHits, clientHits] = await Promise.all([
+      this.prisma.investor.findMany({ where: { panHash: { in: hashes } }, select: { panHash: true, code: true } }),
+      this.prisma.dematAccount.findMany({
+        where: { OR: inputs.map((i) => ({ broker: i.broker, clientId: i.clientId })) },
+        select: { broker: true, clientId: true },
+      }),
+    ]);
+    const panSet = new Map(panHits.map((p) => [p.panHash, p.code]));
+    const clientSet = new Set(clientHits.map((c) => `${c.broker}|${c.clientId}`));
+    const seenPan = new Map<string, number>();
+    const seenClient = new Map<string, number>();
+    return inputs.map((inp, idx) => {
+      const errs: string[] = [];
+      const h = hashes[idx];
+      const ck = `${inp.broker}|${inp.clientId}`;
+      if (panSet.has(h)) errs.push(`PAN already exists (account ${panSet.get(h)})`);
+      if (clientSet.has(ck)) errs.push('Broker client ID already exists');
+      if (seenPan.has(h)) errs.push(`Duplicate PAN of row ${seenPan.get(h)! + 2} in this file`);
+      if (seenClient.has(ck)) errs.push(`Duplicate client ID of row ${seenClient.get(ck)! + 2} in this file`);
+      seenPan.set(h, seenPan.get(h) ?? idx);
+      seenClient.set(ck, seenClient.get(ck) ?? idx);
+      return errs;
+    });
+  }
+
+  private async validateImport(csv: string, user: AuthUser) {
+    const { headers, rows } = parseCsv(csv);
+    const missing = ['fullName', 'pan', 'mobile', 'clientId', 'bankName', 'accountNumber', 'ifsc'].filter((c) => !headers.includes(c));
+    if (missing.length) throw new BadRequestException(`Missing required columns: ${missing.join(', ')}`);
+    if (rows.length > 5000) throw new BadRequestException('A single import can contain at most 5,000 rows');
+
+    const managers = await this.prisma.user.findMany({ where: { status: 'ACTIVE' }, select: { id: true, email: true } });
+    const mgrByEmail = new Map(managers.map((m) => [m.email.toLowerCase(), m.id]));
+
+    const parsed = rows.map((r, idx) => {
+      const errors: string[] = [];
+      const mgrEmail = r.assignedManagerEmail?.toLowerCase();
+      if (mgrEmail && !mgrByEmail.has(mgrEmail)) errors.push(`Unknown employee "${r.assignedManagerEmail}"`);
+      const res = zAccountInput.safeParse({
+        ...r,
+        broker: r.broker || 'Angel One',
+        assignedManagerId: isAdmin(user) ? (mgrEmail ? mgrByEmail.get(mgrEmail) : undefined) : user.id,
+      });
+      if (!res.success) errors.push(...res.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
+      return { row: idx + 2, errors, input: res.success ? res.data : undefined, name: r.fullName };
+    });
+
+    const valid = parsed.filter((p) => p.input);
+    const dupErrors = valid.length ? await this.validateUniqueness(valid.map((p) => p.input!)) : [];
+    valid.forEach((p, i) => p.errors.push(...dupErrors[i]));
+
+    return {
+      rows: parsed,
+      summary: {
+        total: parsed.length,
+        valid: parsed.filter((p) => p.errors.length === 0).length,
+        invalid: parsed.filter((p) => p.errors.length > 0).length,
+      },
+    };
+  }
+}
+
+@Module({ controllers: [AccountsController] })
+export class AccountsModule {}

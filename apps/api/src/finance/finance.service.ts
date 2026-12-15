@@ -45,7 +45,7 @@ export class FinanceService {
       db.ledgerEntry.groupBy({ by: ['bankAccountId'], where: { bankAccountId: { in: ids } }, _sum: { amountPaise: true } }),
       db.fundBlock.groupBy({
         by: ['bankAccountId', 'status'],
-        where: { bankAccountId: { in: ids }, status: { in: ['PENDING', 'CONFIRMED', 'RELEASE_EXPECTED'] } },
+        where: { application: { fundingBankId: null }, bankAccountId: { in: ids }, status: { in: ['PENDING', 'CONFIRMED', 'RELEASE_EXPECTED'] } },
         _sum: { amountPaise: true },
       }),
     ]);

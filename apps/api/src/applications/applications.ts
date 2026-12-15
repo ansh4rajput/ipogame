@@ -20,6 +20,7 @@ const appInclude = {
   investor: { select: { id: true, code: true, fullName: true, panMasked: true, assignedManager: { select: { id: true, name: true } } } },
   ipo: { select: { id: true, name: true, status: true, lotSize: true } },
   bankAccount: { select: { id: true, bankName: true, accountMasked: true } },
+  sharedPool: { select: { id: true, upiId: true } },
   fundBlock: true,
   allotment: true,
 } satisfies Prisma.IpoApplicationInclude;
@@ -41,7 +42,9 @@ export class ApplicationsController {
         bidStatus: z.enum(BID).optional(),
         mandateStatus: z.enum(MANDATE).optional(),
         allotmentStatus: z.enum(ALLOT).optional(),
+        financialManagerId: z.string().optional(),
         managerId: z.string().optional(),
+        sharedPoolId: z.string().optional(),
         batchId: z.string().optional(),
       }),
       query,
@@ -55,6 +58,8 @@ export class ApplicationsController {
           mandateStatus: q.mandateStatus,
           allotmentStatus: q.allotmentStatus,
           batchId: q.batchId,
+          sharedPoolId: q.sharedPoolId,
+          ...(q.financialManagerId ? { fundingBank: { financialManagerId: q.financialManagerId } } : {}),
         },
         q.managerId && isAdmin(user) ? { investor: { assignedManagerId: q.managerId } } : {},
         q.q
@@ -198,18 +203,28 @@ export class ApplicationsController {
   @Post('application-batches')
   async createBatch(@CurrentUser() user: AuthUser, @Body() body: unknown) {
     const b = parse(
-      z.object({ ipoId: z.string(), investorIds: z.array(z.string()).min(1).max(1000), lots: z.coerce.number().int().min(1).default(1), bidPrice: zPrice, note: z.string().optional() }),
+      z.object({ ipoId: z.string(), investorIds: z.array(z.string()).max(1000), financialManagerId: z.string().min(1), sharedPoolId: z.string().min(1), allPoolAccounts: z.boolean().optional(), lots: z.coerce.number().int().min(1).default(1), bidPrice: zPrice, note: z.string().optional() }),
       body,
     );
-    const permitted = await this.prisma.investor.findMany({ where: { id: { in: b.investorIds }, ...this.access.investorWhere(user) }, select: { id: true } });
-    if (permitted.length !== new Set(b.investorIds).size) throw new BadRequestException('Some selected accounts are not accessible to you');
+    if (b.allPoolAccounts && !b.sharedPoolId) throw new BadRequestException('Choose a shared pool');
+    if (!b.allPoolAccounts && !b.investorIds.length) throw new BadRequestException('Select at least one account');
     return this.prisma.$transaction(
       async (tx) => {
+        const pool = await tx.defaultUpi.findFirst({ where: { id: b.sharedPoolId, isActive: true, approvalStatus: 'APPROVED', financialBankAccount: { isActive: true, financialManagerId: b.financialManagerId, financialManager: { isActive: true, ...(isAdmin(user) ? {} : { loginId: user.id }) } } }, include: { financialBankAccount: { include: { financialManager: true } } } });
+        const loginId = pool?.financialBankAccount?.financialManager.loginId;
+        if (!loginId) throw new BadRequestException('Choose an approved pool belonging to the selected financial manager');
+        const accounts = await tx.investor.findMany({ where: {
+          ...this.access.investorWhere(user),
+          assignedManagerId: loginId,
+          id: b.allPoolAccounts ? undefined : { in: b.investorIds },
+          ...(b.sharedPoolId ? { status: 'ACTIVE', bankAccounts: { some: { isPrimary: true, isActive: true, sharedUpiId: b.sharedPoolId, sharedUpi: { isActive: true } } } } : {}),
+        }, select: { id: true }, orderBy: { id: 'asc' } });
+        if (!accounts.length || (!b.allPoolAccounts && accounts.length !== new Set(b.investorIds).size)) throw new BadRequestException('Selection changed. Refresh and check the assigned accounts and pool.');
         const code = await this.prisma.nextCode(tx, 'BAT', 4);
         const batch = await tx.applicationBatch.create({ data: { code, ipoId: b.ipoId, createdById: user.id, note: b.note } });
         const results = [];
-        for (const investorId of new Set(b.investorIds)) {
-          const r = await this.apps.createApplication(tx, user, { investorId, ipoId: b.ipoId, lots: b.lots, bidPricePaise: b.bidPrice, batchId: batch.id });
+        for (const { id: investorId } of accounts) {
+          const r = await this.apps.createApplication(tx, user, { investorId, ipoId: b.ipoId, lots: b.lots, bidPricePaise: b.bidPrice, batchId: batch.id, sharedPoolId: b.sharedPoolId });
           results.push({ investorId, applicationId: r.application.id, code: r.application.code, created: r.created, status: r.application.bidStatus, issues: r.issues });
         }
         await this.audit.log(user, 'batch.created', 'ApplicationBatch', batch.id, { after: { code, count: results.length } }, tx);
@@ -280,10 +295,15 @@ export class AllotmentsController {
 
   @Get('allotments')
   async list(@CurrentUser() user: AuthUser, @Query() query: unknown) {
-    const q = parse(zPage.extend({ ipoId: z.string().optional(), status: z.enum(ALLOT).optional() }), query);
+    const q = parse(zPage.extend({ ipoId: z.string().optional(), status: z.enum(['ALLOTTED', 'NOT_ALLOTTED', 'FAILED']).optional() }), query);
+    if (q.status === 'FAILED') {
+      const where: Prisma.IpoApplicationWhereInput = { AND: [this.access.applicationWhere(user), { ipoId: q.ipoId, OR: [{ bidStatus: 'REJECTED' }, { mandateStatus: 'FAILED' }], ...(q.q ? { investor: { fullName: { contains: q.q, mode: 'insensitive' } } } : {}) }] };
+      const [apps, total] = await Promise.all([this.prisma.ipoApplication.findMany({ where, include: { ...appInclude, ipo: true }, ...paginate(q.page, q.pageSize) }), this.prisma.ipoApplication.count({ where })]);
+      return { items: apps.map(a => ({ id: a.id, appliedQty: a.quantity, allottedQty: 0, creditedQty: 0, issuePricePaise: a.bidPricePaise, costPaise: 0, status: 'FAILED', recordedAt: a.updatedAt, application: a })), total, page: q.page, pageSize: q.pageSize, totalShares: 0, totalCostPaise: 0 };
+    }
     const where: Prisma.AllotmentWhereInput = {
       application: { AND: [this.access.applicationWhere(user), { ipoId: q.ipoId }, q.q ? { OR: [{ code: { contains: q.q, mode: 'insensitive' } }, { investor: { fullName: { contains: q.q, mode: 'insensitive' } } }] } : {}] },
-      status: q.status,
+      ...(q.status === 'ALLOTTED' ? { allottedQty: { gt: 0 } } : q.status === 'NOT_ALLOTTED' ? { allottedQty: 0 } : {}),
     };
     const [items, total, sums] = await Promise.all([
       this.prisma.allotment.findMany({

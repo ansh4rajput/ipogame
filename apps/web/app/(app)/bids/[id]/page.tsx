@@ -10,6 +10,7 @@ import { ActionModal, AppLite, nextActions } from '@/components/app-actions';
 import { Button, Card, ErrorBox, Field, Input, KV, Loading, Notice, PageHeader, Status } from '@/components/ui';
 
 interface App extends AppLite {
+  sharedPool: { upiId: string } | null;
   lots: number; bidPricePaise: number; amountPaise: number; upiId: string | null; validationNotes: string[] | null; createdAt: string;
   investor: { id: string; code: string; fullName: string; panMasked: string; assignedManager: { name: string } | null };
   ipo: { id: string; name: string; status: string; lotSize: number };
@@ -64,7 +65,7 @@ export default function ApplicationDetail({ params }: { params: Promise<{ id: st
         <Card title="Application">
           <KV items={[
             ['Lots / quantity', `${a.lots} / ${a.quantity} shares`], ['Bid price', formatINR(a.bidPricePaise)], ['Amount', formatINR(a.amountPaise)], ['Category', 'Retail individual'],
-            ['PAN (masked)', a.investor.panMasked], ["Holder's UPI ID", a.upiId], ['Bank', `${a.bankAccount.bankName} ${a.bankAccount.accountMasked}`], ['External reference', a.externalRef],
+            ['PAN (masked)', a.investor.panMasked], ['Payment UPI', a.upiId], ['Shared pool', a.sharedPool?.upiId ?? '—'], ['Bank', `${a.bankAccount.bankName} ${a.bankAccount.accountMasked}`], ['External reference', a.externalRef],
             ['Prepared by', a.preparedBy.name], ['Batch', a.batch?.code], ['Created', fmtDate(a.createdAt, true)], ['Account Manager', a.investor.assignedManager?.name],
           ]} />
           {(a.bidStatus === 'DRAFT' || a.bidStatus === 'PREPARED') && (

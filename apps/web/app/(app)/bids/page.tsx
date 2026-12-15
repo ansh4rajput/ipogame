@@ -6,12 +6,14 @@ import { Suspense, useState } from 'react';
 import { Plus, Upload } from 'lucide-react';
 import { api, Paged } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { PoolSelect } from '@/components/pool-select';
 import { useApi, useDebounced } from '@/lib/hooks';
 import { formatINR, fmtDate, label } from '@/lib/format';
 import { Button, Card, Empty, ErrorBox, Field, Loading, Modal, Notice, PageHeader, Pagination, SearchBox, Select, Status, Textarea } from '@/components/ui';
 
 interface App {
   id: string; code: string; lots: number; quantity: number; bidPricePaise: number; amountPaise: number; upiId: string | null; externalRef: string | null;
+  sharedPool: { upiId: string } | null;
   bidStatus: string; mandateStatus: string; allotmentStatus: string; createdAt: string; updatedAt: string; validationNotes: string[] | null;
   investor: { id: string; code: string; fullName: string; panMasked: string; assignedManager: { name: string } | null };
   ipo: { id: string; name: string };
@@ -28,6 +30,7 @@ function Inner() {
   const [bid, setBid] = useState('');
   const [mandate, setMandate] = useState('');
   const [allot, setAllot] = useState('');
+  const [sharedPoolId, setPool] = useState('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -35,7 +38,7 @@ function Inner() {
   const [imp, setImp] = useState(false);
   const dq = useDebounced(q);
   const ipos = useApi<Paged<{ id: string; name: string }>>('/ipos', { pageSize: 100 });
-  const { data, error, loading, reload } = useApi<Paged<App> & { totalAmountPaise: number }>('/applications', { ipoId, bidStatus: bid, mandateStatus: mandate, allotmentStatus: allot, q: dq, page, pageSize: 50 });
+  const { data, error, loading, reload } = useApi<Paged<App> & { totalAmountPaise: number }>('/applications', { sharedPoolId, ipoId, bidStatus: bid, mandateStatus: mandate, allotmentStatus: allot, q: dq, page, pageSize: 50 });
   const reset = () => { setPage(1); setSel(new Set()); };
   const toggle = (id: string) => { const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id); setSel(n); };
 
@@ -51,12 +54,14 @@ function Inner() {
       />
       <Card pad={false}>
         <div className="flex flex-wrap gap-2 border-b border-line p-3">
+          <PoolSelect value={sharedPoolId} onChange={v => { setPool(v); reset(); }} />
           <SearchBox value={q} onChange={(v) => { setQ(v); reset(); }} placeholder="Application, holder, reference" />
           <Select className="w-52" value={ipoId} onChange={(e) => { setIpoId(e.target.value); reset(); }} placeholder="All IPOs" options={(ipos.data?.items ?? []).map((i) => ({ value: i.id, label: i.name }))} />
           <Select className="w-40" value={bid} onChange={(e) => { setBid(e.target.value); reset(); }} placeholder="Bid: any" options={opts(BID)} />
           <Select className="w-44" value={mandate} onChange={(e) => { setMandate(e.target.value); reset(); }} placeholder="Mandate: any" options={opts(MANDATE)} />
           <Select className="w-44" value={allot} onChange={(e) => { setAllot(e.target.value); reset(); }} placeholder="Allotment: any" options={opts(ALLOT)} />
         </div>
+        {sharedPoolId && <Link className="block px-3 py-2 text-sm text-primary" href={`/finance/transactions?sharedPoolId=${sharedPoolId}`}>View ledger transactions for this pool →</Link>}
         {sel.size > 0 && (
           <div className="flex items-center gap-3 border-b border-line bg-blue-50 px-3 py-2 text-sm">
             <span>{sel.size} selected</span>
@@ -70,7 +75,7 @@ function Inner() {
             <table className="tbl">
               <thead><tr>
                 <th><input type="checkbox" aria-label="Select page" checked={data.items.every((a) => sel.has(a.id))} onChange={(e) => setSel(e.target.checked ? new Set([...sel, ...data.items.map((a) => a.id)]) : new Set())} /></th>
-                <th>Application</th><th>Holder</th><th>IPO</th><th className="num">Lots / qty</th><th className="num">Amount</th><th>UPI ID</th><th>Bid</th><th>Mandate</th><th>Allotment</th>{isAdmin && <th>Manager</th>}<th>Updated</th>
+                <th>Application</th><th>Holder</th><th>IPO</th><th className="num">Lots / qty</th><th className="num">Amount</th><th>Payment UPI</th><th>Bid</th><th>Mandate</th><th>Allotment</th>{isAdmin && <th>Manager</th>}<th>Updated</th>
               </tr></thead>
               <tbody>
                 {data.items.map((a) => (
@@ -81,7 +86,7 @@ function Inner() {
                     <td className="text-xs">{a.ipo.name}</td>
                     <td className="num">{a.lots} / {a.quantity}</td>
                     <td className="num">{formatINR(a.amountPaise)}</td>
-                    <td className="text-xs">{a.upiId ?? '—'}</td>
+                    <td className="text-xs">{a.upiId ?? '—'}{a.sharedPool && <div className="text-muted">Shared pool</div>}</td>
                     <td><Status value={a.bidStatus} />{a.bidStatus === 'DRAFT' && a.validationNotes?.length ? <div className="mt-0.5 max-w-[180px] whitespace-normal text-[10px] text-alert">{a.validationNotes[0]}</div> : null}</td>
                     <td><Status value={a.mandateStatus} /></td>
                     <td><Status value={a.allotmentStatus} /></td>

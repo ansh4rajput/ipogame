@@ -342,14 +342,14 @@ describe('Financial Managers own bank accounts (separate from individuals)', () 
 });
 
 describe('shared default UPI IDs', () => {
-  it('assigned only to accounts without their own UPI; applications are held until their own is saved', async () => {
+  it('keeps pool membership alongside personal UPI and revalidates default bids', async () => {
     const defaults = (await call(admin, '/default-upis')).data.items;
     expect(defaults.length).toBeGreaterThan(0);
     const missing = (await call(admin, '/accounts?upi=missing&status=ACTIVE&pageSize=50')).data.items as any[];
     const own = (await call(admin, '/accounts?upi=own&status=ACTIVE&pageSize=1')).data.items as any[];
     const target = missing.find((x) => x.verificationStatus === 'VERIFIED') ?? missing[0];
     const r = await call(admin, `/default-upis/${defaults[0].id}/assign`, { investorIds: [target.id, own[0].id] });
-    expect(r.data).toEqual({ assigned: 1, skippedWithOwnUpi: 1 });
+    expect(r.data).toEqual({ assigned: 2, skippedWithOwnUpi: 0 });
     expect((await call(m1, `/default-upis/${defaults[0].id}/assign`, { investorIds: [target.id] })).status).toBe(403);
 
     const ipo = (await call(admin, '/ipos?status=OPEN&pageSize=1')).data.items[0];
@@ -360,9 +360,14 @@ describe('shared default UPI IDs', () => {
 
     const detail = (await call(admin, `/accounts/${target.id}`)).data;
     const primary = detail.bankAccounts.find((b: any) => b.isPrimary);
+    const verified = await call(admin, `/default-upis/${defaults[0].id}/assign`, { investorIds: [target.id], confirmOwnership: true });
+    expect(verified.status).toBe(201);
+    const refreshed = await call(admin, `/applications/${draft.data.application.id}/revalidate`, {});
+    expect(refreshed.data.upiId).toBe(defaults[0].upiId);
+    expect(refreshed.data.validationNotes.join(' ')).not.toMatch(/UPI/);
     await call(admin, `/accounts/${target.id}`, { bank: { id: primary.id, upiId: 'holder.own@oksbi' } }, 'PATCH');
     const after = (await call(admin, `/accounts/${target.id}`)).data.bankAccounts.find((b: any) => b.isPrimary);
-    expect(after.sharedUpi).toBeNull();
+    expect(after.sharedUpi.id).toBe(defaults[0].id);
     const rv = await call(admin, `/applications/${draft.data.application.id}/revalidate`, {});
     if (detail.verificationStatus === 'VERIFIED' && detail.consentScope) expect(rv.data.bidStatus).toBe('PREPARED');
   });

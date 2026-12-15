@@ -35,17 +35,38 @@ export class FinancialManagersController {
     return new Map(sums.map((s) => [s.financialBankAccountId, Number(s._sum.amountPaise ?? 0)]));
   }
 
+  private async positions(banks: { id: string; isActive: boolean }[]) {
+    const bankIds = banks.map(b => b.id);
+    const [balances, applications] = await Promise.all([
+      this.balances(this.prisma, bankIds),
+      this.prisma.ipoApplication.findMany({ where: { fundingBankId: { in: bankIds } }, include: { fundBlock: true, allotment: true } }),
+    ]);
+    return new Map(banks.map(bank => {
+      const apps = applications.filter(a => a.fundingBankId === bank.id);
+      const heldPaise = apps.reduce((s, a) => s + (a.fundBlock && ['CONFIRMED', 'RELEASE_EXPECTED'].includes(a.fundBlock.status) ? Number(a.fundBlock.amountPaise) : 0), 0);
+      const allottedPaise = apps.reduce((s, a) => s + (a.allotmentStatus === 'CONFIRMED' ? Number(a.allotment?.costPaise ?? 0) : 0), 0);
+      const totalPaise = balances.get(bank.id) ?? 0;
+      return [bank.id, { balancePaise: totalPaise, heldPaise, allottedPaise, bankBalancePaise: totalPaise - allottedPaise, availablePaise: totalPaise - allottedPaise - heldPaise, allottedCount: apps.filter(a => (a.allotment?.allottedQty ?? 0) > 0).length }];
+    }));
+  }
+
+  @Get('options')
+  async options(@CurrentUser() user: AuthUser) {
+    return { items: await this.prisma.financialManager.findMany({ where: { isActive: true, ...(user.role === 'SUPER_ADMIN' ? {} : { loginId: user.id }) }, select: { id: true, name: true, loginId: true, bankAccounts: { where: { isActive: true }, select: { id: true, bankName: true, accountMasked: true } } }, orderBy: { name: 'asc' } }) };
+  }
+
   @Get()
   async list(@CurrentUser() user: AuthUser) {
     this.access.requireFinanceView(user);
     const fms = await this.prisma.financialManager.findMany({
+      where: user.role === 'SUPER_ADMIN' ? {} : { loginId: user.id },
       orderBy: { name: 'asc' },
       include: { bankAccounts: { orderBy: { createdAt: 'asc' } } },
     });
-    const bal = await this.balances(this.prisma);
+    const positions = await this.positions(fms.flatMap(fm => fm.bankAccounts));
     const items = fms.map((fm) => {
-      const banks = fm.bankAccounts.map((b) => ({ ...b, balancePaise: bal.get(b.id) ?? 0 }));
-      return { ...fm, bankAccounts: banks, totalPaise: banks.filter((b) => b.isActive).reduce((s, b) => s + b.balancePaise, 0) };
+      const banks = fm.bankAccounts.map((b) => ({ ...b, ...positions.get(b.id)! }));
+      return { ...fm, bankAccounts: banks, heldPaise: banks.reduce((s, b) => s + b.heldPaise, 0), allottedPaise: banks.reduce((s, b) => s + b.allottedPaise, 0), bankBalancePaise: banks.reduce((s, b) => s + b.bankBalancePaise, 0), availablePaise: banks.reduce((s, b) => s + b.availablePaise, 0), allottedCount: banks.reduce((s, b) => s + b.allottedCount, 0), totalPaise: banks.filter((b) => b.isActive).reduce((s, b) => s + b.balancePaise, 0) };
     });
     // Individuals' own funds and holdings, shown separately (not part of any Financial Manager).
     const individuals = await this.finance.totals(this.access.bankWhere(user));
@@ -78,6 +99,7 @@ export class FinancialManagersController {
       entries: {
         some: {
           financialBankAccount: {
+            ...(user.role === 'SUPER_ADMIN' ? {} : { financialManager: { loginId: user.id } }),
             ...(q.financialManagerId ? { financialManagerId: q.financialManagerId } : {}),
             ...(q.bankId ? { id: q.bankId } : {}),
           },
@@ -105,17 +127,38 @@ export class FinancialManagersController {
   @Get(':id')
   async get(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     this.access.requireFinanceView(user);
-    const fm = await this.prisma.financialManager.findUnique({ where: { id }, include: { bankAccounts: { orderBy: { createdAt: 'asc' } } } });
+    const fm = await this.prisma.financialManager.findFirst({ where: { id, ...(user.role === 'SUPER_ADMIN' ? {} : { loginId: user.id }) }, include: { bankAccounts: { orderBy: { createdAt: 'asc' } } } });
     if (!fm) throw new NotFoundException('Financial Manager not found');
-    const bal = await this.balances(this.prisma, fm.bankAccounts.map((b) => b.id));
-    const banks = fm.bankAccounts.map((b) => ({ ...b, balancePaise: bal.get(b.id) ?? 0 }));
-    return { ...fm, bankAccounts: banks, totalPaise: banks.filter((b) => b.isActive).reduce((s, b) => s + b.balancePaise, 0) };
+    const positions = await this.positions(fm.bankAccounts);
+    const banks = fm.bankAccounts.map((b) => ({ ...b, ...positions.get(b.id)! }));
+    const activity = user.role === 'SUPER_ADMIN' && fm.loginId ? await this.activity(fm.loginId) : null;
+    return { ...fm, activity, bankAccounts: banks, heldPaise: banks.reduce((s, b) => s + b.heldPaise, 0), allottedPaise: banks.reduce((s, b) => s + b.allottedPaise, 0), bankBalancePaise: banks.reduce((s, b) => s + b.bankBalancePaise, 0), availablePaise: banks.reduce((s, b) => s + b.availablePaise, 0), allottedCount: banks.reduce((s, b) => s + b.allottedCount, 0), totalPaise: banks.filter((b) => b.isActive).reduce((s, b) => s + b.balancePaise, 0) };
+  }
+
+  private async activity(loginId: string) {
+    const investor = { assignedManagerId: loginId };
+    const submitted: Prisma.IpoApplicationWhereInput = {
+      investor,
+      OR: [
+        { bidStatus: { in: ['SUBMITTED', 'ACCEPTED'] } },
+        { statusEvents: { some: { kind: 'BID', toStatus: { in: ['SUBMITTED', 'ACCEPTED'] } } } },
+      ],
+    };
+    const [accounts, issues, blocks] = await Promise.all([
+      this.prisma.investor.count({ where: investor }),
+      this.prisma.ipoApplication.groupBy({ by: ['ipoId'], where: submitted, _count: true }),
+      this.prisma.fundBlock.groupBy({ by: ['status'], where: { application: { investor } }, _count: true, _sum: { amountPaise: true } }),
+    ]);
+    return { accounts, ipos: issues.length, bids: issues.reduce((sum, issue) => sum + issue._count, 0),
+      blocks: blocks.map((b) => ({ status: b.status, count: b._count, amount: Number(b._sum.amountPaise ?? 0) })) };
   }
 
   @Patch(':id')
   @Roles('SUPER_ADMIN')
   async update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
-    const b = parse(z.object({ name: z.string().trim().min(2).optional(), phone: z.string().trim().nullable().optional(), email: z.string().trim().email().nullable().optional(), notes: z.string().trim().nullable().optional(), isActive: z.boolean().optional() }), body);
+    const b = parse(z.object({ loginId: z.string().nullable().optional(), name: z.string().trim().min(2).optional(), phone: z.string().trim().nullable().optional(), email: z.string().trim().email().nullable().optional(), notes: z.string().trim().nullable().optional(), isActive: z.boolean().optional() }), body);
+    if (b.loginId && !await this.prisma.user.findFirst({ where: { id: b.loginId, role: 'ACCOUNT_MANAGER', status: 'ACTIVE' } })) throw new BadRequestException('Choose an active account manager');
+    if (b.loginId && await this.prisma.financialManager.findFirst({ where: { loginId: b.loginId, id: { not: id } } })) throw new BadRequestException('This login is linked to another financial manager');
     const before = await this.prisma.financialManager.findUniqueOrThrow({ where: { id } });
     const after = await this.prisma.financialManager.update({ where: { id }, data: b });
     await this.audit.log(user, 'financial_manager.updated', 'FinancialManager', id, { before, after });
@@ -150,7 +193,8 @@ export class FinancialManagersController {
     const before = await this.prisma.financialBankAccount.findUniqueOrThrow({ where: { id: bankId } });
     if (b.isActive === false) {
       const bal = (await this.balances(this.prisma, [bankId])).get(bankId) ?? 0;
-      if (bal !== 0) throw new BadRequestException(`Move the remaining ${formatINR(bal)} out before closing this account`);
+      const apps = await this.prisma.ipoApplication.count({ where: { fundingBankId: bankId, fundBlock: { status: { in: ['PENDING', 'CONFIRMED', 'RELEASE_EXPECTED'] } } } });
+      if (apps || bal !== 0) throw new BadRequestException(`Move the remaining ${formatINR(bal)} out before closing this account`);
     }
     const after = await this.prisma.financialBankAccount.update({ where: { id: bankId }, data: b });
     await this.audit.log(user, 'fm_bank.updated', 'FinancialManager', before.financialManagerId, { before, after });
@@ -163,11 +207,17 @@ export class FinancialManagersController {
     return this.prisma.serializable(async (tx) => {
       const dup = await tx.fmLedgerTransaction.findUnique({ where: { idempotencyKey: input.idempotencyKey }, include: { entries: true } });
       if (dup) return { ...dup, duplicate: true };
-      const banks = await tx.financialBankAccount.findMany({ where: { id: { in: input.lines.map((l) => l[0]) } } });
+      const banks = await tx.financialBankAccount.findMany({ where: { id: { in: input.lines.map((l) => l[0]) }, ...(user.role === 'SUPER_ADMIN' ? {} : { financialManager: { loginId: user.id } }) } });
       if (banks.length !== new Set(input.lines.map((l) => l[0])).size) throw new NotFoundException('Bank account not found');
       if (banks.some((b) => !b.isActive) && !input.skipCheck) throw new BadRequestException('Bank account is closed');
       if (!input.skipCheck) {
         const bal = await this.balances(tx, banks.map((b) => b.id));
+        const funded = await tx.ipoApplication.findMany({ where: { fundingBankId: { in: banks.map(b => b.id) } }, include: { fundBlock: true, allotment: true } });
+        for (const a of funded) {
+          const held = a.fundBlock && ['CONFIRMED', 'RELEASE_EXPECTED'].includes(a.fundBlock.status) ? Number(a.fundBlock.amountPaise) : 0;
+          const debit = a.allotmentStatus === 'CONFIRMED' ? Number(a.allotment?.costPaise ?? 0) : 0;
+          bal.set(a.fundingBankId!, (bal.get(a.fundingBankId!) ?? 0) - held - debit);
+        }
         for (const [id, amt] of input.lines) {
           if (amt < 0 && (bal.get(id) ?? 0) + amt < 0) {
             const b = banks.find((x) => x.id === id)!;

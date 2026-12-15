@@ -5,15 +5,18 @@ import { Suspense, useState } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Flag } from 'lucide-react';
 import { api, Paged } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { PoolSelect } from '@/components/pool-select';
 import { useApi, useDebounced } from '@/lib/hooks';
 import { formatINR, fmtDate, label } from '@/lib/format';
 import { MoneyModal } from '@/components/finance';
 import { Button, Card, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Pagination, SearchBox, Select, Textarea } from '@/components/ui';
 import Link from 'next/link';
 
+interface BidRef { id: string; code: string; sharedPool: { upiId: string } | null }
 interface Txn {
+  application: BidRef | null;
   id: string; code: string; type: string; txnDate: string; category: string | null; note: string | null; recipient: string | null; reference: string | null;
-  createdBy: { name: string }; reversedBy: { code: string } | null; reverses: { code: string } | null;
+  createdBy: { name: string }; reversedBy: { code: string } | null; reverses: { code: string; application: BidRef | null } | null;
   entries: { id: string; amountPaise: number; bankAccount: { bankName: string; accountMasked: string; investor: { code: string; fullName: string } } }[];
 }
 const TYPES = ['OPENING_BALANCE', 'ADD_MONEY', 'DEBIT_MONEY', 'INTERNAL_TRANSFER', 'ALLOTMENT_DEBIT', 'ADJUSTMENT'];
@@ -21,6 +24,7 @@ const TYPES = ['OPENING_BALANCE', 'ADD_MONEY', 'DEBIT_MONEY', 'INTERNAL_TRANSFER
 function Inner() {
   const sp = useSearchParams();
   const { user, isAdmin } = useAuth();
+  const [sharedPoolId, setPool] = useState(sp.get('sharedPoolId') ?? '');
   const [q, setQ] = useState('');
   const [type, setType] = useState('');
   const [from, setFrom] = useState('');
@@ -29,7 +33,7 @@ function Inner() {
   const [mode, setMode] = useState<'add' | 'debit' | 'transfer' | null>(null);
   const [flag, setFlag] = useState<Txn | null>(null);
   const dq = useDebounced(q);
-  const { data, error, loading, reload } = useApi<Paged<Txn>>('/finance/transactions', { q: dq, type, from, to: to ? `${to}T23:59:59` : undefined, page, pageSize: 50 });
+  const { data, error, loading, reload } = useApi<Paged<Txn>>('/finance/transactions', { sharedPoolId, q: dq, type, from, to: to ? `${to}T23:59:59` : undefined, page, pageSize: 50 });
 
   return (
     <div>
@@ -51,6 +55,7 @@ function Inner() {
       />
       <Card pad={false}>
         <div className="flex flex-wrap items-end gap-2 border-b border-line p-3">
+          <PoolSelect value={sharedPoolId} onChange={v => { setPool(v); setPage(1); }} />
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Txn code, note, recipient, reference" />
           <Select className="w-48" value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} placeholder="All types" options={TYPES.map((t) => ({ value: t, label: label(t) }))} />
           <Input type="date" className="w-40" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} aria-label="From date" />
@@ -60,13 +65,14 @@ function Inner() {
         {loading && !data ? <Loading /> : !data?.items.length ? <Empty text="No transactions." /> : (
           <div className="overflow-x-auto">
             <table className="tbl">
-              <thead><tr><th>Txn</th><th>Date</th><th>Type</th><th>Account / bank</th><th className="num">Amount</th><th>Details</th><th>By</th><th></th></tr></thead>
+              <thead><tr><th>Txn</th><th>Date</th><th>Type</th><th>Application / pool</th><th>Account / bank</th><th className="num">Amount</th><th>Details</th><th>By</th><th></th></tr></thead>
               <tbody>
                 {data.items.map((t) => (
                   <tr key={t.id} className={t.reversedBy ? 'opacity-50' : ''}>
                     <td className="font-mono text-xs">{t.code}{t.reversedBy && <div className="text-[10px] text-alert">reversed by {t.reversedBy.code}</div>}{t.reverses && <div className="text-[10px] text-muted">reverses {t.reverses.code}</div>}</td>
                     <td className="whitespace-nowrap">{fmtDate(t.txnDate)}</td>
                     <td className="whitespace-nowrap text-xs">{label(t.type)}</td>
+                    <td>{(t.application ?? t.reverses?.application) ? <Link className="text-primary" href={`/bids/${(t.application ?? t.reverses?.application)?.id}`}>{(t.application ?? t.reverses?.application)?.code}<div>{(t.application ?? t.reverses?.application)?.sharedPool?.upiId}</div></Link> : "—"}</td>
                     <td>
                       {t.entries.map((e) => (
                         <div key={e.id} className="text-xs"><span className="font-medium">{e.bankAccount.investor.fullName}</span> <span className="text-muted">{e.bankAccount.bankName} {e.bankAccount.accountMasked.slice(-4)}</span></div>

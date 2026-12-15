@@ -182,6 +182,7 @@ export class FinanceController {
     this.access.requireFinanceView(user);
     const q = parse(
       zPage.extend({
+        sharedPoolId: z.string().optional(),
         type: z.enum(['OPENING_BALANCE', 'ADD_MONEY', 'DEBIT_MONEY', 'INTERNAL_TRANSFER', 'ALLOTMENT_DEBIT', 'ADJUSTMENT']).optional(),
         bankAccountId: z.string().optional(),
         investorId: z.string().optional(),
@@ -200,6 +201,7 @@ export class FinanceController {
       },
     };
     const where: Prisma.LedgerTransactionWhereInput = {
+      ...(q.sharedPoolId ? { AND: [{ OR: [{ application: { sharedPoolId: q.sharedPoolId } }, { reverses: { application: { sharedPoolId: q.sharedPoolId } } }] }] } : {}),
       type: q.type,
       txnDate: { gte: q.from, lte: q.to },
       entries: { some: entryScope },
@@ -229,7 +231,8 @@ export class FinanceController {
           },
           createdBy: { select: { name: true } },
           reversedBy: { select: { code: true } },
-          reverses: { select: { code: true } },
+          application: { select: { id: true, code: true, sharedPool: { select: { upiId: true } } } },
+          reverses: { select: { code: true, application: { select: { id: true, code: true, sharedPool: { select: { upiId: true } } } } } },
         },
         ...paginate(q.page, q.pageSize),
       }),

@@ -43,7 +43,7 @@ export default function AllotmentsPage() {
         <div className="flex flex-wrap gap-2 border-b border-line p-3">
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Application or holder" />
           <Select className="w-56" value={ipoId} onChange={(e) => { setIpoId(e.target.value); setPage(1); }} placeholder="All IPOs" options={(ipos.data?.items ?? []).map((i) => ({ value: i.id, label: i.name }))} />
-          <Select className="w-48" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} placeholder="Any result" options={['ALLOTTED', 'PARTIALLY_ALLOTTED', 'NOT_ALLOTTED', 'CONFIRMED'].map((v) => ({ value: v, label: label(v) }))} />
+          <Select className="w-48" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} placeholder="Any result" options={['ALLOTTED', 'NOT_ALLOTTED', 'FAILED'].map((v) => ({ value: v, label: label(v) }))} />
         </div>
         <ErrorBox error={error} />
         {loading && !data ? <Loading /> : !data?.items.length ? <Empty text="No allotment results recorded." /> : (
@@ -51,7 +51,7 @@ export default function AllotmentsPage() {
             <table className="tbl">
               <thead><tr><th>IPO</th><th>Application</th><th>Holder</th><th className="num">Applied</th><th className="num">Allotted</th><th className="num">Credited</th><th className="num">Issue price</th><th className="num">Cost</th><th>Result</th><th>Funds</th><th>Recorded</th><th></th></tr></thead>
               <tbody>{data.items.map((r) => {
-                const acts = nextActions(toLite(r), !!user?.canEnterFinance).filter((x) => x.special && x.special !== 'allot');
+                const acts = r.status === 'FAILED' ? [] : nextActions(toLite(r), !!user?.canEnterFinance).filter((x) => x.special && x.special !== 'allot');
                 return (
                   <tr key={r.id}>
                     <td className="text-xs">{r.application.ipo.name}</td>

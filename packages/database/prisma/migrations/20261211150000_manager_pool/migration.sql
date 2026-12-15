@@ -1,0 +1,4 @@
+ALTER TABLE "FinancialManager" ADD COLUMN "loginId" TEXT REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+CREATE UNIQUE INDEX "FinancialManager_loginId_key" ON "FinancialManager"("loginId");
+ALTER TABLE "DefaultUpi" ADD COLUMN "creatorId" TEXT REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+ADD COLUMN "verifiedBankId" TEXT REFERENCES "BankAccount"("id") ON DELETE SET NULL ON UPDATE CASCADE;

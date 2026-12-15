@@ -2,6 +2,8 @@
 
 import { use, useState } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Plus, Undo2 } from 'lucide-react';
+import Link from 'next/link';
+import { PoolSelect } from '@/components/pool-select';
 import { api, Paged } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useApi } from '@/lib/hooks';
@@ -18,7 +20,11 @@ interface Txn {
 export default function FMDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { isAdmin, user } = useAuth();
-  const fm = useApi<Fm>(`/financial-managers/${id}`);
+  const employees = useApi<{id: string; name: string; email: string; role: string; status: string}[]>(isAdmin ? '/users' : null);
+  const [statementPage, setStatementPage] = useState(1);
+  const [poolId, setPoolId] = useState('');
+  const ipoStatement = useApi<Paged<{ id: string; code: string; upiId: string | null; amountPaise: number; mandateStatus: string; allotmentStatus: string; fundBlock: { status: string; amountPaise: number } | null; allotment: { costPaise: number } | null; investor: { fullName: string }; ipo: { name: string } }>>('/applications', { financialManagerId: id, sharedPoolId: poolId, page: statementPage, pageSize: 50 });
+  const fm = useApi<Fm & { loginId: string | null; activity: { accounts: number; ipos: number; bids: number; blocks: { status: string; count: number; amount: number }[] } | null }>(`/financial-managers/${id}`);
   const all = useApi<{ items: Fm[] }>('/financial-managers');
   const [page, setPage] = useState(1);
   const tx = useApi<Paged<Txn>>('/financial-managers/transactions', { financialManagerId: id, page, pageSize: 50 });
@@ -48,12 +54,33 @@ export default function FMDetail({ params }: { params: Promise<{ id: string }> }
         )}
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Total funds" value={formatINR(f.totalPaise)} tone="teal" />
+        <Kpi label="Funds given (net ledger)" value={formatINR(f.totalPaise)} tone="teal" />
+        <Kpi label="IPO holds" value={formatINR(f.heldPaise)} />
+        <Kpi label="Allotment debits" value={formatINR(f.allottedPaise)} />
+        <Kpi label="Expected bank balance" value={formatINR(f.bankBalancePaise)} />
+        <Kpi label="Current spendable balance" value={formatINR(f.availablePaise)} />
+        <Kpi label="Allotted applications" value={f.allottedCount} />
         <Kpi label="Bank accounts" value={f.bankAccounts.filter((b) => b.isActive).length} />
       </div>
+      {isAdmin && <Card title="Managed IPO accounts">
+        <Field label="Manager login"><select value={f.loginId ?? ''} onChange={async (e) => {
+          try { await api(`/financial-managers/${id}`, { method: 'PATCH', body: { loginId: e.target.value || null } }); setErr(null); reload(); }
+          catch (error) { setErr((error as Error).message); }
+        }}><option value="">Choose a manager login</option>{employees.data?.filter(u => u.id === f.loginId || (u.role === 'ACCOUNT_MANAGER' && u.status === 'ACTIVE')).map(u => <option key={u.id} value={u.id}>{u.name} ({u.email})</option>)}</select></Field>
+        {f.activity && <><div className="my-3 grid gap-3 sm:grid-cols-3">
+          <Kpi label="Currently assigned accounts" value={f.activity.accounts} />
+          <Kpi label="Distinct IPOs bid" value={f.activity.ipos} />
+          <Kpi label="Submitted applications" value={f.activity.bids} />
+        </div><table className="tbl"><thead><tr><th>Fund status</th><th>Applications</th><th>Amount</th></tr></thead><tbody>
+          {Object.entries({ PENDING: 'Pending block', CONFIRMED: 'Blocked', RELEASE_EXPECTED: 'Awaiting unblock', RELEASED: 'Unblocked', CONVERTED: 'Converted to debit', FAILED: 'Failed' }).map(([status, title]) => {
+            const row = f.activity?.blocks.find(b => b.status === status);
+            return <tr key={status}><td>{title}</td><td>{row?.count ?? 0}</td><td>{formatINR(row?.amount ?? 0)}</td></tr>;
+          })}
+        </tbody></table></>}
+      </Card>}
       <Card title="Bank accounts" pad={false}>
         <table className="tbl">
-          <thead><tr><th>Name</th><th>Bank</th><th>Account</th><th>IFSC</th><th>Status</th><th className="num">Balance</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Bank</th><th>Account</th><th>IFSC</th><th>Status</th><th className="num">Funds given</th><th className="num">IPO holds</th><th className="num">Allotment debits</th><th className="num">Expected bank balance</th><th className="num">Spendable balance</th><th></th></tr></thead>
           <tbody>
             {f.bankAccounts.map((b) => (
               <tr key={b.id}>
@@ -62,7 +89,7 @@ export default function FMDetail({ params }: { params: Promise<{ id: string }> }
                 <td>{b.accountMasked}</td>
                 <td>{b.ifsc ?? '—'}</td>
                 <td><Status value={b.isActive ? 'ACTIVE' : 'CLOSED'} text={b.isActive ? 'Active' : 'Closed'} /></td>
-                <td className="num font-semibold">{formatINR(b.balancePaise)}</td>
+                <td className="num font-semibold">{formatINR(b.balancePaise)}</td><td className="num">{formatINR(b.heldPaise)}</td><td className="num">{formatINR(b.allottedPaise)}</td><td className="num">{formatINR(b.bankBalancePaise)}</td><td className="num">{formatINR(b.availablePaise)}</td>
                 <td className="text-right">
                   {user?.canEnterFinance && b.isActive && (
                     <Button size="sm" variant="ghost" onClick={() => { if (confirm(`Close ${bankLabel(b)}? It must have a zero balance.`)) api(`/financial-managers/banks/${b.id}`, { method: 'PATCH', body: { isActive: false } }).then(reload).catch((e) => setErr(e.message)); }}>Close</Button>
@@ -75,6 +102,14 @@ export default function FMDetail({ params }: { params: Promise<{ id: string }> }
         </table>
         <div className="p-3"><ErrorBox error={err} /></div>
       </Card>
+      <Card title="IPO funding statement" actions={<PoolSelect financialManagerId={id} value={poolId} onChange={v => { setPoolId(v); setStatementPage(1); }} />}>
+        <ErrorBox error={ipoStatement.error} />
+        <div className="overflow-x-auto"><table className="tbl"><thead><tr><th>Application / holder</th><th>IPO / UPI</th><th>Applied amount</th><th>Hold status</th><th>On hold</th><th>Allotment debit</th></tr></thead><tbody>
+          {ipoStatement.data?.items.map(a => <tr key={a.id}><td><Link href={`/bids/${a.id}`} className="text-primary">{a.code}</Link><div>{a.investor.fullName}</div></td><td>{a.ipo.name}<div>{a.upiId}</div></td><td>{formatINR(a.amountPaise)}</td><td><Status value={a.fundBlock?.status ?? a.mandateStatus} /></td><td>{formatINR(a.fundBlock && ['CONFIRMED', 'RELEASE_EXPECTED'].includes(a.fundBlock.status) ? a.fundBlock.amountPaise : 0)}</td><td>{formatINR(a.allotmentStatus === 'CONFIRMED' ? a.allotment?.costPaise ?? 0 : 0)}</td></tr>)}
+        </tbody></table></div>
+        {ipoStatement.data && <Pagination page={statementPage} pageSize={50} total={ipoStatement.data.total} onPage={setStatementPage} />}
+      </Card>
+      <Card title="Anomaly detection"><p className="text-sm text-muted">Planned checks include negative spendable balances, holds awaiting release, duplicate bank references and differences from bank statements. Detection is pending implementation.</p></Card>
       <Card title="Transactions" pad={false}>
         {!tx.data ? <Loading /> : !tx.data.items.length ? <Empty text="No transactions yet." /> : (
           <div className="overflow-x-auto">

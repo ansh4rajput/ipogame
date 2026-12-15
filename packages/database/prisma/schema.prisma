@@ -138,6 +138,8 @@ enum TicketStatus {
 // ─────────────────────────── Employees ───────────────────────────
 
 model User {
+  financialManager FinancialManager?
+  poolEntries DefaultUpi[]
   id              String     @id @default(cuid())
   email           String     @unique
   name            String
@@ -228,6 +230,8 @@ model DematAccount {
 // ─────────────────────── Financial Managers ──────────────────────
 
 model FinancialManager {
+  loginId String? @unique
+  login User? @relation(fields: [loginId], references: [id], onDelete: SetNull)
   id        String   @id @default(cuid())
   name      String
   phone     String?
@@ -243,6 +247,8 @@ model FinancialManager {
 // The Financial Manager's own bank accounts (e.g. SBI, Mehsana, BoB).
 // Separate from individuals' bank accounts: no link to investors or IPO blocks.
 model FinancialBankAccount {
+  poolUpis DefaultUpi[]
+  fundedApplications IpoApplication[]
   id                 String           @id @default(cuid())
   financialManagerId String
   financialManager   FinancialManager @relation(fields: [financialManagerId], references: [id])
@@ -295,6 +301,14 @@ model FmLedgerEntry {
 // Up to 5 shared default UPI IDs the Super Admin can assign as a placeholder to
 // individuals who have not given their own yet. Applications using one are held.
 model DefaultUpi {
+  financialBankAccountId String?
+  financialBankAccount FinancialBankAccount? @relation(fields: [financialBankAccountId], references: [id])
+  approvalStatus String @default("PENDING")
+  applications IpoApplication[]
+  creatorId String?
+  creator User? @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  verifiedBankId String?
+  verifiedBank BankAccount? @relation("VerifiedPoolBank", fields: [verifiedBankId], references: [id], onDelete: SetNull)
   id        String   @id @default(cuid())
   upiId     String   @unique
   label     String?
@@ -306,6 +320,7 @@ model DefaultUpi {
 
 // An individual's own bank account. Not linked to Financial Managers.
 model BankAccount {
+  verifiedPoolEntries DefaultUpi[] @relation("VerifiedPoolBank")
   id            String      @id @default(cuid())
   investorId    String
   investor      Investor    @relation(fields: [investorId], references: [id])
@@ -333,6 +348,7 @@ model BankAccount {
 
 // Double-entry style: one transaction, one or more entries. Entries are append-only.
 model LedgerTransaction {
+  application IpoApplication? @relation(fields: [applicationId], references: [id])
   id             String             @id @default(cuid())
   code           String             @unique // TXN-000001
   type           LedgerTxnType
@@ -526,6 +542,13 @@ model ApplicationBatch {
 }
 
 model IpoApplication {
+  fundingBankId String?
+  fundingBank FinancialBankAccount? @relation(fields: [fundingBankId], references: [id])
+  @@index([fundingBankId])
+  sharedPoolId String?
+  sharedPool DefaultUpi? @relation(fields: [sharedPoolId], references: [id])
+  transactions LedgerTransaction[]
+  @@index([sharedPoolId])
   id              String            @id @default(cuid())
   code            String            @unique // APP-000001
   investorId      String

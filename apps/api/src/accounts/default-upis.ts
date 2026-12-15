@@ -1,1 +1,94 @@
-aW1wb3J0IHsgQmFkUmVxdWVzdEV4Y2VwdGlvbiwgQm9keSwgQ29udHJvbGxlciwgR2V0LCBNb2R1bGUsIFBhcmFtLCBQYXRjaCwgUG9zdCB9IGZyb20gJ0BuZXN0anMvY29tbW9uJzsKaW1wb3J0IHsgVVBJX1JFR0VYIH0gZnJvbSAnQGlwby9zaGFyZWQnOwppbXBvcnQgeyB6IH0gZnJvbSAnem9kJzsKaW1wb3J0IHsgUHJpc21hU2VydmljZSB9IGZyb20gJy4uL2NvbW1vbi9wcmlzbWEuc2VydmljZSc7CmltcG9ydCB7IEF1ZGl0U2VydmljZSB9IGZyb20gJy4uL2F1ZGl0L2F1ZGl0LnNlcnZpY2UnOwppbXBvcnQgeyBBdXRoVXNlciwgQ3VycmVudFVzZXIsIFJvbGVzIH0gZnJvbSAnLi4vY29tbW9uL2F1dGgtdXNlcic7CmltcG9ydCB7IHBhcnNlIH0gZnJvbSAnLi4vY29tbW9uL3ZhbGlkYXRpb24nOwoKY29uc3QgTUFYX0RFRkFVTFRTID0gNTsKCkBDb250cm9sbGVyKCdkZWZhdWx0LXVwaXMnKQpleHBvcnQgY2xhc3MgRGVmYXVsdFVwaXNDb250cm9sbGVyIHsKICBjb25zdHJ1Y3RvcigKICAgIHByaXZhdGUgcHJpc21hOiBQcmlzbWFTZXJ2aWNlLAogICAgcHJpdmF0ZSBhdWRpdDogQXVkaXRTZXJ2aWNlLAogICkge30KCiAgQEdldCgpCiAgYXN5bmMgbGlzdChAQ3VycmVudFVzZXIoKSB1c2VyOiBBdXRoVXNlcikgewogICAgY29uc3Qgcm93cyA9IGF3YWl0IHRoaXMucHJpc21hLmRlZmF1bHRVcGkuZmluZE1hbnkoeyB3aGVyZTogdXNlci5yb2xlID09PSAnU1VQRVJfQURNSU4nID8ge30gOiB7IE9SOiBbeyBjcmVhdG9ySWQ6IHVzZXIuaWQgfSwgeyBiYW5rQWNjb3VudHM6IHsgc29tZTogeyBpbnZlc3RvcjogeyBhc3NpZ25lZE1hbmFnZXJJZDogdXNlci5pZCB9IH0gfSB9LCB7IGFwcGxpY2F0aW9uczogeyBzb21lOiB7IGludmVzdG9yOiB7IGFzc2lnbmVkTWFuYWdlcklkOiB1c2VyLmlkIH0gfSB9IH1dIH0sIGluY2x1ZGU6IHsgY3JlYXRvcjogeyBzZWxlY3Q6IHsgbmFtZTogdHJ1ZSB9IH0gfSwgb3JkZXJCeTogeyBjcmVhdGVkQXQ6ICdhc2MnIH0gfSk7CiAgICBjb25zdCBjb3VudHMgPSBhd2FpdCB0aGlzLnByaXNtYS5iYW5rQWNjb3VudC5ncm91cEJ5KHsgYnk6IFsnc2hhcmVkVXBpSWQnXSwgd2hlcmU6IHsgc2hhcmVkVXBpSWQ6IHsgbm90OiBudWxsIH0sIC4uLih1c2VyLnJvbGUgPT09ICdTVVBFUl9BRE1JTicgPyB7fSA6IHsgaW52ZXN0b3I6IHsgYXNzaWduZWRNYW5hZ2VySWQ6IHVzZXIuaWQgfSB9KSB9LCBfY291bnQ6IHRydWUgfSk7CiAgICBjb25zdCBieUlkID0gbmV3IE1hcChjb3VudHMubWFwKChjKSA9PiBbYy5zaGFyZWRVcGlJZCwgYy5fY291bnRdKSk7CiAgICByZXR1cm4geyBpdGVtczogcm93cy5tYXAoKHIpID0+ICh7IC4uLnIsIGFzc2lnbmVkQ291bnQ6IGJ5SWQuZ2V0KHIuaWQpID8/IDAgfSkpLCBtYXg6IE1BWF9ERUZBVUxUUyB9OwogIH0KCiAgQFBvc3QoKQogIGFzeW5jIGNyZWF0ZShAQ3VycmVudFVzZXIoKSB1c2VyOiBBdXRoVXNlciwgQEJvZHkoKSBib2R5OiB1bmtub3duKSB7CiAgICBjb25zdCBiID0gcGFyc2Uoei5vYmplY3QoeyB1cGlJZDogei5zdHJpbmcoKS…66922 tokens truncated…USU9OCiAgZXh0ZXJuYWxSZWYgICAgU3RyaW5nPwogIG5vdGUgICAgICAgICAgIFN0cmluZz8KICBpZGVtcG90ZW5jeUtleSBTdHJpbmcgICAgICAgICBAdW5pcXVlCiAgY3JlYXRlZEJ5SWQgICAgU3RyaW5nPwogIGNyZWF0ZWRCeSAgICAgIFVzZXI/ICAgICAgICAgIEByZWxhdGlvbihmaWVsZHM6IFtjcmVhdGVkQnlJZF0sIHJlZmVyZW5jZXM6IFtpZF0pCiAgY3JlYXRlZEF0ICAgICAgRGF0ZVRpbWUgICAgICAgQGRlZmF1bHQobm93KCkpCgogIEBAaW5kZXgoW2FwcGxpY2F0aW9uSWQsIGNyZWF0ZWRBdF0pCn0KCi8vIOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgCBBbGxvdG1lbnRzICYgaG9sZGluZ3Mg4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSACgptb2RlbCBBbGxvdG1lbnQgewogIGlkICAgICAgICAgICAgICBTdHJpbmcgICAgICAgICAgQGlkIEBkZWZhdWx0KGN1aWQoKSkKICBhcHBsaWNhdGlvbklkICAgU3RyaW5nICAgICAgICAgIEB1bmlxdWUKICBhcHBsaWNhdGlvbiAgICAgSXBvQXBwbGljYXRpb24gIEByZWxhdGlvbihmaWVsZHM6IFthcHBsaWNhdGlvbklkXSwgcmVmZXJlbmNlczogW2lkXSkKICBhcHBsaWVkUXR5ICAgICAgSW50CiAgYWxsb3R0ZWRRdHkgICAgIEludAogIGlzc3VlUHJpY2VQYWlzZSBCaWdJbnQKICBjb3N0UGFpc2UgICAgICAgQmlnSW50CiAgc3RhdHVzICAgICAgICAgIEFsbG90bWVudFN0YXR1cwogIGNyZWRpdGVkUXR5ICAgICBJbnQgICAgICAgICAgICAgQGRlZmF1bHQoMCkKICBpbXBvcnRSdW5JZCAgICAgU3RyaW5nPwogIGltcG9ydFJ1biAgICAgICBJbXBvcnRSdW4/ICAgICAgQHJlbGF0aW9uKGZpZWxkczogW2ltcG9ydFJ1bklkXSwgcmVmZXJlbmNlczogW2lkXSkKICByZWNvcmRlZEF0ICAgICAgRGF0ZVRpbWUgICAgICAgIEBkZWZhdWx0KG5vdygpKQogIHVwZGF0ZWRBdCAgICAgICBEYXRlVGltZSAgICAgICAgQHVwZGF0ZWRBdAp9Cgptb2RlbCBIb2xkaW5nIHsKICBpZCAgICAgICAgICAgU3RyaW5nICAgIEBpZCBAZGVmYXVsdChjdWlkKCkpCiAgaW52ZXN0b3JJZCAgIFN0cmluZwogIGludmVzdG9yICAgICBJbnZlc3RvciAgQHJlbGF0aW9uKGZpZWxkczogW2ludmVzdG9ySWRdLCByZWZlcmVuY2VzOiBbaWRdKQogIGlwb0lkICAgICAgICBTdHJpbmc/CiAgaXBvICAgICAgICAgIElwb0lzc3VlPyBAcmVsYXRpb24oZmllbGRzOiBbaXBvSWRdLCByZWZlcmVuY2VzOiBbaWRdKQogIGlzaW4gICAgICAgICBTdHJpbmc/CiAgc3ltYm9sICAgICAgIFN0cmluZwogIHF1YW50aXR5ICAgICBJbnQKICBhdmdDb3N0UGFpc2UgQmlnSW50CiAgc291cmNlICAgICAgIFN0cmluZyAgICBAZGVmYXVsdCgiQUxMT1RNRU5UIikgLy8gQUxMT1RNRU5UIHwgTUFOVUFMIHwgQlJPS0VSX1NZTkMKICB2ZXJpZmllZEF0ICAgRGF0ZVRpbWU/CiAgdXBkYXRlZEF0ICAgIERhdGVUaW1lICBAdXBkYXRlZEF0CiAgY3JlYXRlZEF0ICAgIERhdGVUaW1lICBAZGVmYXVsdChub3coKSkKCiAgQEB1bmlxdWUoW2ludmVzdG9ySWQsIHN5bWJvbF0pCn0KCm1vZGVsIEltcG9ydFJ1biB7CiAgaWQgICAgICAgICAgU3RyaW5nICAgQGlkIEBkZWZhdWx0KGN1aWQoKSkKICBraW5kICAgICAgICBTdHJpbmcgLy8gQUNDT1VOVFMgfCBBTExPVE1FTlRTCiAgZmlsZU5hbWUgICAgU3RyaW5nPwogIHRvdGFsUm93cyAgIEludAogIG9rUm93cyAgICAgIEludAogIGZhaWxlZFJvd3MgIEludAogIGVycm9ycyAgICAgIEpzb24KICBjcmVhdGVkQnlJZCBTdHJpbmcKICBjcmVhdGVkQnkgICBVc2VyICAgICBAcmVsYXRpb24oZmllbGRzOiBbY3JlYXRlZEJ5SWRdLCByZWZlcmVuY2VzOiBbaWRdKQogIGNyZWF0ZWRBdCAgIERhdGVUaW1lIEBkZWZhdWx0KG5vdygpKQoKICBhbGxvdG1lbnRzIEFsbG90bWVudFtdCn0KCi8vIOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgCBUaWNrZXRzICYgbm90ZXMg4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSACgptb2RlbCBUaWNrZXQgewogIGlkICAgICAgICAgICBTdHJpbmcgICAgICAgICBAaWQgQGRlZmF1bHQoY3VpZCgpKQogIGNvZGUgICAgICAgICBTdHJpbmcgICAgICAgICBAdW5pcXVlIC8vIFRLVC0wMDAxCiAgdGl0bGUgICAgICAgIFN0cmluZwogIGRlc2NyaXB0aW9uICBTdHJpbmcKICBjYXRlZ29yeSAgICAgVGlja2V0Q2F0ZWdvcnkKICBwcmlvcml0eSAgICAgVGlja2V0UHJpb3JpdHkgQGRlZmF1bHQoTUVESVVNKQogIHN0YXR1cyAgICAgICBUaWNrZXRTdGF0dXMgICBAZGVmYXVsdChPUEVOKQogIGludmVzdG9ySWQgICBTdHJpbmc/CiAgaW52ZXN0b3IgICAgIEludmVzdG9yPyAgICAgIEByZWxhdGlvbihmaWVsZHM6IFtpbnZlc3RvcklkXSwgcmVmZXJlbmNlczogW2lkXSkKICBhc3NpZ25lZFRvSWQgU3RyaW5nPwogIGFzc2lnbmVkVG8gICBVc2VyPyAgICAgICAgICBAcmVsYXRpb24oIlRpY2tldEFzc2lnbmVkVG8iLCBmaWVsZHM6IFthc3NpZ25lZFRvSWRdLCByZWZlcmVuY2VzOiBbaWRdKQogIGNyZWF0ZWRCeUlkICBTdHJpbmcKICBjcmVhdGVkQnkgICAgVXNlciAgICAgICAgICAgQHJlbGF0aW9uKCJUaWNrZXRDcmVhdGVkQnkiLCBmaWVsZHM6IFtjcmVhdGVkQnlJZF0sIHJlZmVyZW5jZXM6IFtpZF0pCiAgcmVzb2x1dGlvbiAgIFN0cmluZz8KICByZXNvbHZlZEF0ICAgRGF0ZVRpbWU/CiAgY2xvc2VkQXQgICAgIERhdGVUaW1lPwogIGNyZWF0ZWRBdCAgICBEYXRlVGltZSAgICAgICBAZGVmYXVsdChub3coKSkKICB1cGRhdGVkQXQgICAgRGF0ZVRpbWUgICAgICAgQHVwZGF0ZWRBdAoKICBjb21tZW50cyBUaWNrZXRDb21tZW50W10KICBoaXN0b3J5ICBUaWNrZXRTdGF0dXNIaXN0b3J5W10KCiAgQEBpbmRleChbc3RhdHVzXSkKICBAQGluZGV4KFtpbnZlc3RvcklkXSkKfQoKbW9kZWwgVGlja2V0Q29tbWVudCB7CiAgaWQgICAgICAgIFN0cmluZyAgIEBpZCBAZGVmYXVsdChjdWlkKCkpCiAgdGlja2V0SWQgIFN0cmluZwogIHRpY2tldCAgICBUaWNrZXQgICBAcmVsYXRpb24oZmllbGRzOiBbdGlja2V0SWRdLCByZWZlcmVuY2VzOiBbaWRdLCBvbkRlbGV0ZTogQ2FzY2FkZSkKICBhdXRob3JJZCAgU3RyaW5nCiAgYXV0aG9yICAgIFVzZXIgICAgIEByZWxhdGlvbihmaWVsZHM6IFthdXRob3JJZF0sIHJlZmVyZW5jZXM6IFtpZF0pCiAgYm9keSAgICAgIFN0cmluZwogIGNyZWF0ZWRBdCBEYXRlVGltZSBAZGVmYXVsdChub3coKSkKfQoKbW9kZWwgVGlja2V0U3RhdHVzSGlzdG9yeSB7CiAgaWQgICAgICAgICAgU3RyaW5nICAgICAgICBAaWQgQGRlZmF1bHQoY3VpZCgpKQogIHRpY2tldElkICAgIFN0cmluZwogIHRpY2tldCAgICAgIFRpY2tldCAgICAgICAgQHJlbGF0aW9uKGZpZWxkczogW3RpY2tldElkXSwgcmVmZXJlbmNlczogW2lkXSwgb25EZWxldGU6IENhc2NhZGUpCiAgZnJvbVN0YXR1cyAgVGlja2V0U3RhdHVzPwogIHRvU3RhdHVzICAgIFRpY2tldFN0YXR1cwogIGNoYW5nZWRCeUlkIFN0cmluZwogIG5vdGUgICAgICAgIFN0cmluZz8KICBjcmVhdGVkQXQgICBEYXRlVGltZSAgICAgIEBkZWZhdWx0KG5vdygpKQp9Cgptb2RlbCBBY2NvdW50Tm90ZSB7CiAgaWQgICAgICAgICAgU3RyaW5nICAgQGlkIEBkZWZhdWx0KGN1aWQoKSkKICBpbnZlc3RvcklkICBTdHJpbmcKICBpbnZlc3RvciAgICBJbnZlc3RvciBAcmVsYXRpb24oZmllbGRzOiBbaW52ZXN0b3JJZF0sIHJlZmVyZW5jZXM6IFtpZF0pCiAgYXV0aG9ySWQgICAgU3RyaW5nCiAgYXV0aG9yICAgICAgVXNlciAgICAgQHJlbGF0aW9uKGZpZWxkczogW2F1dGhvcklkXSwgcmVmZXJlbmNlczogW2lkXSkKICBib2R5ICAgICAgICBTdHJpbmcKICBpc0FkbWluT25seSBCb29sZWFuICBAZGVmYXVsdChmYWxzZSkKICBjcmVhdGVkQXQgICBEYXRlVGltZSBAZGVmYXVsdChub3coKSkKfQoKLy8g4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSAIE5vdGlmaWNhdGlvbnMgJiBhdWRpdCDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIAKCm1vZGVsIE5vdGlmaWNhdGlvbiB7CiAgaWQgICAgICAgIFN0cmluZyAgICBAaWQgQGRlZmF1bHQoY3VpZCgpKQogIHVzZXJJZCAgICBTdHJpbmcKICB1c2VyICAgICAgVXNlciAgICAgIEByZWxhdGlvbihmaWVsZHM6IFt1c2VySWRdLCByZWZlcmVuY2VzOiBbaWRdLCBvbkRlbGV0ZTogQ2FzY2FkZSkKICB0eXBlICAgICAgU3RyaW5nCiAgdGl0bGUgICAgIFN0cmluZwogIGJvZHkgICAgICBTdHJpbmc/CiAgbGluayAgICAgIFN0cmluZz8KICByZWFkQXQgICAgRGF0ZVRpbWU/CiAgY3JlYXRlZEF0IERhdGVUaW1lICBAZGVmYXVsdChub3coKSkKCiAgQEBpbmRleChbdXNlcklkLCByZWFkQXRdKQp9CgovLyBBcHBlbmQtb25seS4gTmV2ZXIgc3RvcmVzIHBhc3N3b3JkcywgT1RQcywgdG9rZW5zIG9yIHVubWFza2VkIGlkZW50aXR5IG51bWJlcnMuCm1vZGVsIEF1ZGl0RXZlbnQgewogIGlkICAgICAgICAgU3RyaW5nICAgQGlkIEBkZWZhdWx0KGN1aWQoKSkKICBhY3RvcklkICAgIFN0cmluZz8KICBhY3RvciAgICAgIFVzZXI/ICAgIEByZWxhdGlvbihmaWVsZHM6IFthY3RvcklkXSwgcmVmZXJlbmNlczogW2lkXSkKICBhY3Rpb24gICAgIFN0cmluZwogIGVudGl0eVR5cGUgU3RyaW5nCiAgZW50aXR5SWQgICBTdHJpbmc/CiAgYmVmb3JlICAgICBKc29uPwogIGFmdGVyICAgICAgSnNvbj8KICByZXF1ZXN0SWQgIFN0cmluZz8KICBpcCAgICAgICAgIFN0cmluZz8KICB1c2VyQWdlbnQgIFN0cmluZz8KICBjcmVhdGVkQXQgIERhdGVUaW1lIEBkZWZhdWx0KG5vdygpKQoKICBAQGluZGV4KFtlbnRpdHlUeXBlLCBlbnRpdHlJZF0pCiAgQEBpbmRleChbYWN0b3JJZCwgY3JlYXRlZEF0XSkKICBAQGluZGV4KFtjcmVhdGVkQXRdKQp9Cgptb2RlbCBDb3VudGVyIHsKICBuYW1lICBTdHJpbmcgQGlkCiAgdmFsdWUgSW50ICAgIEBkZWZhdWx0KDApCn0K
+import { BadRequestException, Body, Controller, Get, Module, Param, Patch, Post } from '@nestjs/common';
+import { UPI_REGEX } from '@ipo/shared';
+import { z } from 'zod';
+import { PrismaService } from '../common/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { AuthUser, CurrentUser, Roles } from '../common/auth-user';
+import { parse } from '../common/validation';
+
+const MAX_DEFAULTS = 5;
+
+@Controller('default-upis')
+export class DefaultUpisController {
+  constructor(
+    private prisma: PrismaService,
+    private audit: AuditService,
+  ) {}
+
+  @Get()
+  async list(@CurrentUser() user: AuthUser) {
+    const rows = await this.prisma.defaultUpi.findMany({
+      where: user.role === 'SUPER_ADMIN' ? {} : { financialBankAccount: { financialManager: { loginId: user.id } } },
+      include: { creator: { select: { name: true } }, financialBankAccount: { include: { financialManager: { select: { id: true, name: true } } } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    const counts = await this.prisma.bankAccount.groupBy({ by: ['sharedUpiId'], where: { sharedUpiId: { not: null }, ...(user.role === 'SUPER_ADMIN' ? {} : { investor: { assignedManagerId: user.id } }) }, _count: true });
+    const byId = new Map(counts.map((c) => [c.sharedUpiId, c._count]));
+    return { items: rows.map((r) => ({ ...r, assignedCount: byId.get(r.id) ?? 0 })), max: MAX_DEFAULTS };
+  }
+
+  @Post()
+  async create(@CurrentUser() user: AuthUser, @Body() body: unknown) {
+    const b = parse(z.object({ upiId: z.string().trim().toLowerCase().regex(UPI_REGEX), label: z.string().trim().max(40).optional(), financialBankAccountId: z.string().min(1) }), body);
+    const row = await this.prisma.serializable(async tx => {
+      const bank = await tx.financialBankAccount.findFirst({ where: { id: b.financialBankAccountId, isActive: true, financialManager: { isActive: true, ...(user.role === 'SUPER_ADMIN' ? {} : { loginId: user.id }) } } });
+      if (!bank) throw new BadRequestException('Choose an active bank account belonging to your financial manager');
+      const count = await tx.defaultUpi.count({ where: { financialBankAccount: { financialManagerId: bank.financialManagerId }, isActive: true } });
+      if (count >= MAX_DEFAULTS) throw new BadRequestException('Five active or pending UPI IDs are already registered for this manager');
+      if (await tx.defaultUpi.findUnique({ where: { upiId: b.upiId } })) throw new BadRequestException('This UPI ID already exists');
+      return tx.defaultUpi.create({ data: { ...b, creatorId: user.id, approvalStatus: user.role === 'SUPER_ADMIN' ? 'APPROVED' : 'PENDING' } });
+    });
+    await this.audit.log(user, 'default_upi.created', 'DefaultUpi', row.id, { after: row });
+    return row;
+  }
+
+  @Patch(':id')
+  @Roles('SUPER_ADMIN')
+  async update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
+    const b = parse(z.object({ label: z.string().trim().max(40).nullable().optional(), isActive: z.boolean().optional(), approvalStatus: z.enum(['APPROVED', 'REJECTED']).optional(), financialBankAccountId: z.string().optional() }), body);
+    const before = await this.prisma.defaultUpi.findUniqueOrThrow({ where: { id } });
+    const bankId = b.financialBankAccountId ?? before.financialBankAccountId;
+    const bank = bankId ? await this.prisma.financialBankAccount.findUnique({ where: { id: bankId }, include: { financialManager: true } }) : null;
+    if (!bank || !bank.isActive || !bank.financialManager.isActive) throw new BadRequestException('Link an active manager bank account before approval');
+    if (before.financialBankAccountId && b.financialBankAccountId && b.financialBankAccountId !== before.financialBankAccountId && await this.prisma.ipoApplication.count({ where: { sharedPoolId: id } })) throw new BadRequestException('An ID already used for bidding keeps its funding bank');
+    const after = await this.prisma.defaultUpi.update({ where: { id }, data: { ...b, ...(b.approvalStatus === 'REJECTED' ? { isActive: false } : {}) } });
+    await this.audit.log(user, 'default_upi.updated', 'DefaultUpi', id, { before, after });
+    return after;
+  }
+
+  @Get('access')
+  async poolAccess(@CurrentUser() user: AuthUser) {
+    return { enabled: user.role === 'SUPER_ADMIN' || !!await this.prisma.financialManager.findFirst({ where: { loginId: user.id, isActive: true } }) };
+  }
+
+  /** Assign a shared default to selected individuals. Anyone who already has their own UPI ID is skipped. */
+  @Post(':id/assign')
+  @Roles('SUPER_ADMIN')
+  async assign(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: unknown) {
+    const b = parse(z.object({ investorIds: z.array(z.string()).min(1).max(1000), confirmOwnership: z.boolean().optional() }), body);
+    const def = await this.prisma.defaultUpi.findUniqueOrThrow({ where: { id } });
+    if (!def.isActive || def.approvalStatus !== 'APPROVED' || !def.financialBankAccountId) throw new BadRequestException('This default UPI ID is inactive');
+    const manager = await this.prisma.financialBankAccount.findUniqueOrThrow({ where: { id: def.financialBankAccountId! }, include: { financialManager: true } });
+    if (!manager.financialManager.loginId) throw new BadRequestException('Link the manager login before assigning accounts');
+    const count = await this.prisma.investor.count({ where: { id: { in: b.investorIds }, assignedManagerId: manager.financialManager.loginId } });
+    if (count !== new Set(b.investorIds).size) throw new BadRequestException('All selected accounts must belong to this financial manager');
+    const r = await this.prisma.bankAccount.updateMany({
+      where: { investorId: { in: b.investorIds }, isPrimary: true },
+      data: { sharedUpiId: id },
+    });
+    await this.audit.log(user, 'default_upi.assigned', 'DefaultUpi', id, { after: { investorIds: b.investorIds, assigned: r.count } });
+    return { assigned: r.count, skippedWithOwnUpi: 0 };
+  }
+
+  @Post('unassign')
+  @Roles('SUPER_ADMIN')
+  async unassign(@CurrentUser() user: AuthUser, @Body() body: unknown) {
+    const b = parse(z.object({ investorIds: z.array(z.string()).min(1).max(1000) }), body);
+    const r = await this.prisma.bankAccount.updateMany({ where: { investorId: { in: b.investorIds }, sharedUpiId: { not: null } }, data: { sharedUpiId: null } });
+    await this.audit.log(user, 'default_upi.unassigned', 'BankAccount', null, { after: { investorIds: b.investorIds, count: r.count } });
+    return { unassigned: r.count };
+  }
+}
+
+@Module({ controllers: [DefaultUpisController] })
+export class DefaultUpisModule {}

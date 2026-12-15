@@ -13,7 +13,7 @@ interface Account {
   id: string; code: string; fullName: string; panMasked: string; mobile: string; email: string | null; address: string | null; dateOfBirth: string | null;
   status: string; verificationStatus: string; consentScope: string | null; consentDate: string | null; createdAt: string; updatedAt: string;
   demat: { broker: string; clientId: string; boIdMasked: string | null; status: string } | null;
-  bankAccounts: { id: string; bankName: string; accountMasked: string; ifsc: string; upiId: string | null; isPrimary: boolean; sharedUpi: { id: string; upiId: string; label: string | null } | null }[];
+  bankAccounts: { id: string; bankName: string; accountMasked: string; ifsc: string; upiId: string | null; isPrimary: boolean; sharedUpi: { usable: boolean; id: string; upiId: string; label: string | null } | null }[];
   assignedManager: { id: string; name: string } | null;
   tickets: { id: string; code: string; title: string; priority: string; status: string; category: string }[];
 }
@@ -25,6 +25,7 @@ export default function AccountDetail({ params }: { params: Promise<{ id: string
   const [edit, setEdit] = useState(false);
   const acc = useApi<Account>(`/accounts/${id}`);
   const banks = useApi<{ items: { id: string; position: { ledgerBalance: number; confirmedBlock: number; pendingBlock: number; available: number } }[] }>(user?.canViewFinance ? '/finance/banks' : null, { investorId: id });
+  const [onlyAllotted, setOnlyAllotted] = useState(false);
   const apps = useApi<{ id: string; code: string; ipo: { name: string }; amountPaise: number; bidStatus: string; mandateStatus: string; allotmentStatus: string; allotment: { allottedQty: number } | null; createdAt: string }[]>(tab === 'applications' ? `/accounts/${id}/applications` : null);
   const holdings = useApi<{ id: string; symbol: string; quantity: number; avgCostPaise: number; verifiedAt: string }[]>(tab === 'holdings' ? `/accounts/${id}/holdings` : null);
   const notes = useApi<{ id: string; body: string; isAdminOnly: boolean; createdAt: string; author: { name: string } }[]>(tab === 'notes' ? `/accounts/${id}/notes` : null);
@@ -74,7 +75,7 @@ export default function AccountDetail({ params }: { params: Promise<{ id: string
           </Card>
           <Card title="Bank accounts (held by this investor)" className="lg:col-span-2" pad={false}>
             <table className="tbl">
-              <thead><tr><th>Bank</th><th>Account</th><th>IFSC</th><th>UPI ID</th>{user?.canViewFinance && <><th className="num">Ledger</th><th className="num">Blocked</th><th className="num">Available</th></>}</tr></thead>
+              <thead><tr><th>Bank</th><th>Account</th><th>IFSC</th><th>Holder UPI</th><th>Shared pool UPI</th>{user?.canViewFinance && <><th className="num">Ledger</th><th className="num">Blocked</th><th className="num">Available</th></>}</tr></thead>
               <tbody>
                 {a.bankAccounts.map((b) => {
                   const p = pos.get(b.id);
@@ -83,7 +84,7 @@ export default function AccountDetail({ params }: { params: Promise<{ id: string
                       <td>{b.bankName} {b.isPrimary && <Status value="ACTIVE" text="Primary" />}</td>
                       <td>{b.accountMasked}</td>
                       <td>{b.ifsc}</td>
-                      <td>{b.upiId ?? (b.sharedUpi ? <span><span className="text-muted">{b.sharedUpi.upiId}</span> <Status value="PENDING" text="Shared default · update before applying" /></span> : <span className="text-alert">Missing</span>)}</td>
+                    <td className="text-xs">{b?.upiId ?? "—"}</td><td className="font-mono text-xs">{b?.sharedUpi?.upiId ?? "—"}</td>
                       {user?.canViewFinance && <><td className="num">{p ? formatINR(p.ledgerBalance) : '…'}</td><td className="num">{p ? formatINR(p.confirmedBlock) : '…'}</td><td className="num font-medium">{p ? formatINR(p.available) : '…'}</td></>}
                     </tr>
                   );
@@ -95,11 +96,11 @@ export default function AccountDetail({ params }: { params: Promise<{ id: string
       )}
 
       {tab === 'applications' && (
-        <Card pad={false}>
-          {!apps.data ? <Loading /> : !apps.data.length ? <Empty text="No IPO applications yet." /> : (
+        <Card pad={false} actions={<label className="text-sm"><input type="checkbox" checked={onlyAllotted} onChange={e => setOnlyAllotted(e.target.checked)} /> Allotted applications only</label>}>
+          {!apps.data ? <Loading /> : !apps.data.filter(x => !onlyAllotted || (x.allotment?.allottedQty ?? 0) > 0).length ? <Empty text="No matching IPO applications." /> : (
             <table className="tbl">
               <thead><tr><th>Application</th><th>IPO</th><th className="num">Amount</th><th>Bid</th><th>Mandate</th><th>Allotment</th><th className="num">Shares</th><th>Date</th></tr></thead>
-              <tbody>{apps.data.map((x) => (
+              <tbody>{apps.data.filter(x => !onlyAllotted || (x.allotment?.allottedQty ?? 0) > 0).map((x) => (
                 <tr key={x.id}><td><Link className="text-primary" href={`/bids/${x.id}`}>{x.code}</Link></td><td>{x.ipo.name}</td><td className="num">{formatINR(x.amountPaise)}</td><td><Status value={x.bidStatus} /></td><td><Status value={x.mandateStatus} /></td><td><Status value={x.allotmentStatus} /></td><td className="num">{x.allotment?.allottedQty ?? '—'}</td><td>{fmtDate(x.createdAt)}</td></tr>
               ))}</tbody>
             </table>
@@ -184,7 +185,7 @@ function EditModal({ a, isAdmin, onClose, onSaved }: { a: Account; isAdmin: bool
   const users = useApi<{ id: string; name: string; status: string }[]>(isAdmin ? '/users' : null);
   const primary = a.bankAccounts.find((b) => b.isPrimary);
   const [sharedId, setSharedId] = useState(primary?.sharedUpi?.id ?? '');
-  const defaults = useApi<{ items: { id: string; upiId: string; isActive: boolean }[] }>(isAdmin ? '/default-upis' : null);
+  const defaults = useApi<{ items: { id: string; upiId: string; isActive: boolean; approvalStatus: string }[] }>(isAdmin ? '/default-upis' : null);
   async function save() {
     setBusy(true);
     setError(null);
@@ -201,7 +202,7 @@ function EditModal({ a, isAdmin, onClose, onSaved }: { a: Account; isAdmin: bool
           ...(primary ? { bank: { id: primary.id, upiId: upiId || null } } : {}),
         },
       });
-      if (isAdmin && !upiId && primary && sharedId !== (primary.sharedUpi?.id ?? '')) {
+      if (isAdmin && primary && sharedId !== (primary.sharedUpi?.id ?? '')) {
         if (sharedId) await api(`/default-upis/${sharedId}/assign`, { body: { investorIds: [a.id] } });
         else await api('/default-upis/unassign', { body: { investorIds: [a.id] } });
       }
@@ -222,9 +223,9 @@ function EditModal({ a, isAdmin, onClose, onSaved }: { a: Account; isAdmin: bool
         <Field label="Address"><Input value={f.address} onChange={s('address')} /></Field>
         <Field label="Account status"><Select value={f.status} onChange={s('status')} options={['ACTIVE', 'FROZEN', 'SUSPENDED', 'CLOSED'].map((x) => ({ value: x, label: label(x) }))} /></Field>
         <Field label="KYC verification"><Select value={f.verificationStatus} onChange={s('verificationStatus')} options={['PENDING', 'VERIFIED', 'REJECTED'].map((x) => ({ value: x, label: label(x) }))} /></Field>
-        <Field label="Holder's own UPI ID" hint={primary?.sharedUpi && !f.upiId ? `Currently on shared default ${primary.sharedUpi.upiId}. Saving their own replaces it.` : undefined}><Input value={f.upiId} onChange={s('upiId')} /></Field>
-        {isAdmin && !primary?.upiId && (
-          <Field label="Shared default UPI (placeholder)"><Select value={sharedId} onChange={(e) => setSharedId(e.target.value)} placeholder="None" options={(defaults.data?.items ?? []).filter((d) => d.isActive).map((d) => ({ value: d.id, label: d.upiId }))} /></Field>
+        <Field label="Holder's own UPI ID"><Input value={f.upiId} onChange={s('upiId')} /></Field>
+        {isAdmin && (
+          <Field label="Shared pool UPI"><Select value={sharedId} onChange={(e) => setSharedId(e.target.value)} placeholder="None" options={(defaults.data?.items ?? []).filter((d) => d.isActive && d.approvalStatus === 'APPROVED').map((d) => ({ value: d.id, label: d.upiId }))} /></Field>
         )}
         {isAdmin && <Field label="Account Manager"><Select value={f.assignedManagerId} onChange={s('assignedManagerId')} placeholder="Unassigned" options={(users.data ?? []).filter((u) => u.status === 'ACTIVE').map((u) => ({ value: u.id, label: u.name }))} /></Field>}
         <div className="sm:col-span-2"><Field label="Authorisation scope"><Textarea rows={2} value={f.consentScope} onChange={s('consentScope')} /></Field></div>

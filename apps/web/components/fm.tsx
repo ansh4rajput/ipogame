@@ -5,7 +5,8 @@ import { api } from '@/lib/api';
 import { formatINR } from '@/lib/format';
 import { Button, ErrorBox, Field, Input, Modal, Notice, Select, Textarea } from './ui';
 
-export interface FmBank {
+export interface FmPosition { heldPaise: number; allottedPaise: number; bankBalancePaise: number; availablePaise: number; allottedCount: number }
+export interface FmBank extends FmPosition {
   id: string;
   bankName: string;
   nickname: string | null;
@@ -14,7 +15,7 @@ export interface FmBank {
   isActive: boolean;
   balancePaise: number;
 }
-export interface Fm {
+export interface Fm extends FmPosition {
   id: string;
   name: string;
   phone: string | null;

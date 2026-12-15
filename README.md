@@ -1,1 +1,132 @@
-IyBCdWxrIElQTyBNYW5hZ2VtZW50IFN5c3RlbSDigJQgVmVyc2lvbiAxCgpJbnRlcm5hbCB3ZWIgYXBwIGZvciBhIHRlYW0gKG9uZSBTdXBlciBBZG1pbiBhbmQgdXAgdG8gfjEwIEFjY291bnQgTWFuYWdlcnMpIHRoYXQgcHJlcGFyZXMgYW5kIHRyYWNrcyBNYWluYm9hcmQgSVBPIGFwcGxpY2F0aW9ucyBmb3IgYXJvdW5kIDEsMDAwIGluZGl2aWR1YWwgZGVtYXQgYWNjb3VudHMuIFRoZSBhcHAgdHJhY2tzOgoKLSB0aGUgRmluYW5jaWFsIE1hbmFnZXJzIHdobyBvdmVyc2VlIHRob3NlIGJhbmsgYWNjb3VudHMsCi0gYXBwbGljYXRpb24sIG1hbmRhdGUgYW5kIGFsbG90bWVudCBzdGF0dXMsCi0gYW4gYXBwZW5kLW9ubHkgbGVkZ2VyIG9mIHJlY29yZGVkIG1vbmV5IG1vdmVtZW50cywKLSB0aWNrZXRzLCBub3RpZmljYXRpb25zLCByZXBvcnRzIGFuZCBhdWRpdCBsb2dzLgoKSXQgZG9lcyAqKm5vdCoqIG1vdmUgcmVhbCBtb25leSwgcGxhY2Ugb3JkZXJzLCBzZWxsIHNoYXJlcyBvciBsb2cgaW4gdG8gYnJva2VyIGFjY291bnRzLiAKRXZlcnkgZmluYW5jaWFsIGVudHJ5IHJlY29yZHMgc29tZXRoaW5nIHRoYXQgYWxyZWFkeSBoYXBwZW5lZCBhdCB0aGUgYmFuayBvciByZWdpc3RyYXIuCgojIyBXaGF0J3MgaW4gVjEKCnwgUm9hZG1hcCBwaGFzZSB8IFN0YXR1cyB8CnwtLS18LS0tfAp8IDAzIEFyY2hpdGVjdHVyZSAmIGRhdGFiYXNlIChQcmlzbWEvUG9zdGdyZVNRTCwgbWlncmF0aW9ucywgc2VlZCBmb3IgMSwwMDAgYWNjb3VudHMpIHwg4pyFIHwKfCAwNCBBdXRoZW50aWNhdGlvbiwgTUZBIChUT1RQKSwgcm9sZXMsIGFjY291bnQgYXNzaWdubWVudHMsIGF1ZGl0IGVuZ2luZSB8IOKchSB8CnwgMDUgSW5kaXZpZHVhbCBhY2NvdW50czogbGlzdC9zZWFyY2gvZmlsdGVyLCBkZXRhaWwsIGNyZWF0ZS9lZGl0LCBDU1YgYnVsayBpbXBvcnQgd2l0aCByb3ctbGV2ZWwgZXJyb3JzLCBub3RlcywgYWN0aXZpdHkgfCDinIUgKGRvY3VtZW50IHVwbG9hZHMg4oaSIFYyKSB8CnwgMDYgRmluYW5jaWFsIE1hbmFnZXJzIHdpdGggdGhlaXIgKipvd24qKiBiYW5rIGFjY291bnRzIChTQkksIE1laHNhbmEsIEJvQuKApikgYW5kIGEgc2VwYXJhdGUgbGVkZ2VyOyBpbmRpdmlkdWFscycgbGVkZ2VyIHdpdGggQWRkL0RlYml0L1RyYW5zZmVyLCByZWNvbmNpbGlhdGlvbiwgY29ycmVjdGlvbnMgJiByZXZlcnNhbHMgfCDinIUgfAp8IE1hbmFnZXIgVVBJIHBvb2wgKGZpdmUgYWN0aXZlIElEcyBwZXIgbG9naW4pLiBTdXBlciBBZG1pbiBhc3NpZ25zIHBvb2xzIGFsb25nc2lkZSBwZXJzb25hbCBVUEkgSURzLiBTZWxlY3QgYSBwb29sIHdoZW4gcHJlcGFyaW5nIGEgYmF0Y2ggYW5kIGZpbHRlciBiaWRzIG9yIGxlZGdlciB0cmFuc2FjdGlvbnMgYnkgcG9vbCB8IOKchSB8CnwgMDcgSVBPIGxpc3RpbmdzLCBzdWJzY3JpcHRpb25zLCBHTVAgaGlzdG9yeSAobGFiZWxsZWQgdW5vZmZpY2lhbCksIGNvbmZpZ3VyYWJsZSB2ZXJzaW9uZWQgcmVzZWFyY2ggc2NvcmluZywgc3RhdHVzIHN5bmMgfCDinIUgKG1hbnVhbC9hZG1pbiBkYXRhIGVudHJ5OyBwcm92aWRlciBhZGFwdGVycyDihpIgVjIpIHwKfCAwOCBBcHBsaWNhdGlvbiBwcmVwYXJhdGlvbiAoc2luZ2xlICsgYmF0Y2gpLCB2YWxpZGF0aW9uIGhvbGQsIHNlcGFyYXRlIGJpZC9tYW5kYXRlL2FsbG90bWVudCBzdGF0dXNlcywgaGlzdG9yeSwgYnVsayBzdGF0dXMsIHN0YXR1cy1yZXBvcnQgaW1wb3J0IHwg4pyFIChJUE8gUHJlbWl1bSBtYXR1cml0eSBsZXZlbCAxICsgMikgfAp8IDA5IEFsbG90bWVudHMgKG1hbnVhbCArIGZpbGUgaW1wb3J0KSwgZGViaXQvcmVsZWFzZSBjb25maXJtYXRpb24sIGhvbGRpbmdzIHwg4pyFIChnaWZ0IHRyYW5zZmVycyBhbmQgQW5nZWwgT25lIGhvbGRpbmdzIHN5bmMg4oaSIGxhdGVyIHBoYXNlKSB8CnwgMTAgVGlja2V0cywgY29tbWVudHMsIFN1cGVyLUFkbWluLW9ubHkgcmVzb2x2ZS9jbG9zZS9yZW9wZW4sIG5vdGVzLCBpbi1hcHAgbm90aWZpY2F0aW9ucyB8IOKchSAobm90aWZpY2F0aW9ucyByZWZyZXNoIGV2ZXJ5IDIwIHMpIHwKfCAxMSBEYXNoYm9hcmQsIGFuYWx5dGljcywgQWNjb3VudCBNYW5hZ2VyIHBlcmZvcm1hbmNlLCAxNyBvZiAxOCByZXBvcnRzIHdpdGggRXhjZWwvQ1NWIGV4cG9ydCB8IOKchSAoSVBPLTA1IGdpZnQgdHJhbnNmZXJzIOKGkiBsYXRlcjsgUERGIHZpYSBicm93c2VyIHByaW50KSB8CnwgMTIgVGVzdGluZyAmIHNlY3VyaXR5IHwg4pyFIDIwIGNhbGN1bGF0aW9uIHVuaXQgdGVzdHMgKyAyNCBBUEkgZW5kLXRvLWVuZCB0ZXN0cyB8CgojIyMgRGVsaWJlcmF0ZWx5IG5vdCBidWlsdCB5ZXQKLSAqKkdpZnQgdHJhbnNmZXJzKiogKElQTy0wNSByZXBvcnQsIHRyYW5zZmVyIHdvcmtmbG93KS4gRGVmZXJyZWQgYXQgeW91ciByZXF1ZXN0LgotICoqTGl2ZSBpbnRlZ3JhdGlvbnMqKiAoSVBPIFByZW1pdW0gQVBJLCBBbmdlbCBPbmUgaG9sZGluZ3MsIG1hcmtldC1kYXRhIHByb3ZpZGVycykuIEVhY2ggbmVlZHMgYW4gYXV0aG9yaXNlZCwgZG9jdW1lbnRlZCBBUEkgZmlyc3QuIFRoZSBjb2RlIGhhcyBubyBicm93c2VyIG1hY3JvcyBhbmQgbmV2ZXIgc3RvcmVzIGJyb2tlciBwYXNzd29yZHMsIFBJTnMgb3IgT1RQcy4KLSBJZGVudGl0eS1kb2N1bWVudCB1cGxvYWQgYW5kIHN0b3JhZ2UsIEJ1bGxNUSBiYWNrZ3JvdW5kIHdvcmtlcnMgYW5kIFdlYlNvY2tldCBwdXNoLiBWMSB1c2VzIGFuIGluLXByb2Nlc3MgMTUtbWludXRlIElQTyBzdGF0dXMgam9iIGFuZCBwb2xscyBmb3Igbm90aWZpY2F0aW9ucy4KCiMjIFB1dCBpdCBvbmxpbmUgZm9yIHRlc3RpbmcgKFJlbmRlciwgZnJlZSkKCmByZW5kZXIueWFtbGAgc2V0cyB1cCBvbmUgZnJlZSB3ZWIgc2VydmljZSAod2Vic2l0ZSArIEFQSSB0b2dldGhlcikgYW5kIGEgZnJlZSBQb3N0Z3JlU1FMIGRhdGFiYXNlIHdpdGggdGhlIGZha2Ugc2FtcGxlIGRhdGEuCgoxLiBTaWduIGluIGF0IGh0dHBzOi8vcmVuZGVyLmNvbSAoR2l0SHViIHNpZ24taW4gaXMgZWFzaWVzdCkuCjIuICoqTmV3IOKGkiBCbHVlcHJpbnQqKiwgY2hvb3NlIHRoaXMgcmVwb3NpdG9yeSwgY2xpY2sgKipBcHBseSoqLgozLiBXYWl0IGZvciB0aGUgZmlyc3QgZGVwbG95IChhYm91dCAxMCBtaW51dGVzKSwgdGhlbiBvcGVuIHRoZSBzZXJ2aWNlJ3MgYG9ucmVuZGVyLmNvbWAgbGluay4KNC4gU2lnbiBpbiBhcyBgYWRtaW5AZXhhbXBsZS50ZXN0YC4gVGhlIHBhc3N3b3JkIGlzIHRoZSAqKlNFRURfQURNSU5fUEFTU1dPUkQqKiB2YWx1ZSB1bmRlciB0aGUgc2VydmljZSdzICoqRW52aXJvbm1lbnQqKiB0YWIuCgpGcmVlIHNlcnZpY2VzIHNsZWVwIGFmdGVyIGEgcGVyaW9kIHdpdGhvdXQgdmlzaXRzLCBzbyB0aGUgZmlyc3QgcGFnZSBhZnRlciBhIHBhdXNlIGNhbiB0YWtlIGFib3V0IGEgbWludXRlLiBSZW5kZXIncyBmcmVlIGRhdGFiYXNlIGlzIHRlbXBvcmFyeSwgc28gY2hlY2sgaXRzIGV4cGlyeSBpbiB0aGUgUmVuZGVyIGRhc2hib2FyZC4gVXNlIHRoaXMgb25seSBmb3IgZmFrZSB0ZXN0IGRhdGEuCgojIyBFYXNpZXN0IHdheSB0byB0ZXN0IG9uIGEgTWFjCgoxLiBJbnN0YWxsICoqRG9ja2VyIERlc2t0b3AqKiAoaHR0cHM6Ly93d3cuZG9ja2VyLmNvbS9wcm9kdWN0cy9kb2NrZXItZGVza3RvcC8pIGFuZCBvcGVuIGl0IG9uY2UuCjIuIEluc3RhbGwgKipOb2RlLmpzIExUUyoqIChodHRwczovL25vZGVqcy5vcmcpLgozLiBPcGVuIFRlcm1pbmFsIGluIHRoaXMgZm9sZGVyIGFuZCBydW4gYGJhc2ggc3RhcnQtbWFjLnNoYC4gSXQgb3BlbnMgaHR0cDovL2xvY2FsaG9zdDozMDAwIHdoZW4gcmVhZHkuCgpSdW4gYGJhc2ggc3RhcnQtbWFjLnNoIC0tcmVzZXRgIHRvIHdpcGUgdGhlIHRlc3QgZGF0YSBhbmQgc3RhcnQgZnJlc2guCgojIyBRdWljayBzdGFydCAobG9jYWwsIG1hbnVhbCkKClJlcXVpcmVtZW50czogTm9kZSAyMCssIERvY2tlciAob3IgYSBsb2NhbCBQb3N0Z3JlU1FMIDE2KS4KCmBgYGJhc2gKY3AgLmVudi5leGFtcGxlIC5lbnYgICAgICAgICAgICAgICMgdGhlbiBzZXQgSldUX1NFQ1JFVCB0byBhIGxvbmcgcmFuZG9tIHZhbHVlIChvcGVuc3NsIHJhbmQgLWhleCAzMikKZG9ja2VyIGNvbXBvc2UgdXAgLWQgcG9zdGdyZXMgICAgICMgZGF0YWJhc2UKbnBtIGluc3RhbGwgICAgICAgICAgICAgICAgICAgICAgICMgYWxzbyBnZW5lcmF0ZXMgdGhlIFByaXNtYSBjbGllbnQKbnBtIHJ1biBkYjpnZW5lcmF0ZQpucG0gcnVuIGRiOm1pZ3JhdGUgICAgICAgICAgICAgICAgIyBjcmVhdGVzIHRhYmxlcwpucG0gcnVuIGJ1aWxkOnNoYXJlZCAgICAgICAgICAgICAgIyBzaGFyZWQgY2FsY3VsYXRpb24gZW5naW5lCm5wbSBydW4gZGI6c2VlZCAgICAgICAgICAgICAgICAgICAjIDEsMDAwIHN5bnRoZXRpYyBpbnZlc3RvcnMsIElQT3MsIGFwcGxpY2F0aW9ucywgdGlja2V0cwpucG0gcnVuIGRldjphcGkgICAgICAgICAgICAgICAgICAgIyBodHRwOi8vbG9jYWxob3N0OjQwMDAvYXBpCm5wbSBydW4gZGV2OndlYiAgICAgICAgICAgICAgICAgICAjIGh0dHA6Ly9sb2NhbGhvc3Q6MzAwMCAgKGluIGFub3RoZXIgdGVybWluYWwpCmBgYAoKQ3JlYXRlIGBhcHBzL3dlYi8uZW52LmxvY2FsYCB3aXRoIGBORVhUX1BVQkxJQ19BUElfVVJMPWh0dHA6Ly9sb2NhbGhvc3Q6NDAwMC9hcGlgIGlmIHRoZSBBUEkgcnVucyBlbHNld2hlcmUuCgoqKlNlZWQgc2lnbi1pbnMqKiAoc3ludGhldGljIGRhdGEgb25seSwgcGFzc3dvcmQgZnJvbSBgU0VFRF9BRE1JTl9QQVNTV09SRGAsIGRlZmF1bHQgYENoYW5nZU1lITIwMjZgKToKLSBgYWRtaW5AZXhhbXBsZS50ZXN0YDogU3VwZXIgQWRtaW4KLSBgbWFuYWdlcjFAZXhhbXBsZS50ZXN0YDogQWNjb3VudCBNYW5hZ2VyIHdobyBjYW4gdmlldyBhbmQgZW50ZXIgZmluYW5jZQotIGBtYW5hZ2VyMkBleGFtcGxlLnRlc3RgLCBgbWFuYWdlcjNAZXhhbXBsZS50ZXN0YDogQWNjb3VudCBNYW5hZ2VycyB3aXRoIG5vIGZpbmFuY2UgYWNjZXNzCi0gYG1hbmFnZXI0QGV4YW1wbGUudGVzdGA6IGluYWN0aXZlCgpDaGFuZ2UgdGhlc2UgcGFzc3dvcmRzIGFuZCB0dXJuIG9uIE1GQSAoU2V0dGluZ3MpIGJlZm9yZSBhbnkgcmVhbCB1c2UuIGBucG0gcnVuIGRiOnNlZWQgLS0gLS1yZXNldGAgd2lwZXMgZXZlcnl0aGluZyBhbmQgcmVzZWVkcy4KCiMjIFRlc3RzCgpgYGBiYXNoCm5wbSBydW4gdGVzdCAgICAgICAgICAgICAgICAgICAgICAjIGNhbGN1bGF0aW9uIGVuZ2luZSB1bml0IHRlc3RzIChwYWNrYWdlcy9zaGFyZWQpCiMgd2l0aCB0aGUgQVBJIHJ1bm5pbmcgYWdhaW5zdCBhIGZyZXNobHkgc2VlZGVkIERCOgpucG0gcnVuIHRlc3Q6ZTJlIC13IEBpcG8vYXBpICAgICAgIyAyNCBlbmQtdG8tZW5kIHRlc3RzOiBsZWRnZXIsIGJsb2NrcywgYWxsb3RtZW50LCBpZGVtcG90ZW5jeSwgY29uY3VycmVuY3ksIHBlcm1pc3Npb25zCmBgYAoKIyMgUHJvamVjdCBsYXlvdXQKCmBgYAphcHBzL2FwaSAgICAgICAgTmVzdEpTIEFQSSAoYXV0aCwgYWNjb3VudHMsIGZpbmFuY2UsIGlwb3MsIGFwcGxpY2F0aW9ucywgdGlja2V0cywgZGFzaGJvYXJkLCByZXBvcnRzLCBhdWRpdCkKYXBwcy93ZWIgICAgICAgIE5leHQuanMgMTUgKyBUYWlsd2luZCB3ZWIgYXBwIChkZXNrdG9wIGFuZCBtb2JpbGUpCnBhY2thZ2VzL3NoYXJlZCBQdXJlIFR5cGVTY3JpcHQgY2FsY3VsYXRpb24gZW5naW5lIChtb25leSwgcG9zaXRpb25zLCBhbGxvdG1lbnRzLCBzY29yaW5nLCBtYXNraW5nKSArIHRlc3RzCnBhY2thZ2VzL2RhdGFiYXNlIFByaXNtYSBzY2hlbWEsIG1pZ3JhdGlvbnMsIHNlZWQKYGBgCgojIyBIb3cgdGhlIG1vbmV5IGlzIGNhbGN1bGF0ZWQKCkFsbCBhbW91bnRzIGFyZSBzdG9yZWQgYXMgaW50ZWdlciAqKnBhaXNlKiogKGBCaWdJbnRgKTsgbm8gZmxvYXRpbmcgcG9pbnQgYW55d2hlcmUgaW4gdGhlIGxlZGdlci4gVGhlIHJ1bGVzIGxpdmUgaW4gYHBhY2thZ2VzL3NoYXJlZC9zcmMvZmluYW5jZS50c2AgYW5kIGFyZSB1c2VkIGJ5IGV2ZXJ5IHNjcmVlbiBhbmQgcmVwb3J0LgoKfCBUZXJtIHwgRGVmaW5pdGlvbiB8CnwtLS18LS0tfAp8IExlZGdlciBiYWxhbmNlIHwgT3BlbmluZyBiYWxhbmNlICsgcG9zdGVkIGNyZWRpdHMg4oiSIHBvc3RlZCBkZWJpdHMgKHBlciBiYW5rIGFjY291bnQpIHwKfCBQZW5kaW5nIGJsb2NrIHwgTWFuZGF0ZXMgcmVxdWVzdGVkIGJ1dCBub3QgeWV0IGJsb2NrZWQgYnkgdGhlIGJhbmsgfAp8IENvbmZpcm1lZCBibG9jayB8IEJsb2NrcyB0aGUgYmFuayBoYXMgY29uZmlybWVkIChpbmNsdWRlcyBhbW91bnRzIGF3YWl0aW5nIHJlbGVhc2UpIHwKfCBBdmFpbGFibGUgfCBMZWRnZXIgYmFsYW5jZSDiiJIgY29uZmlybWVkIGJsb2NrcyB8CnwgUHJvamVjdGVkIGF2YWlsYWJsZSB8IEF2YWlsYWJsZSDiiJIgcGVuZGluZyBibG9ja3MgfAoKfCBFdmVudCB8IExlZGdlciB8IEJsb2NrcyB8CnwtLS18LS0tfC0tLXwKfCBBZGQgTW9uZXkgLyBEZWJpdCBNb25leSB8IGNyZWRpdCAvIGRlYml0IHwg4oCUIHwKfCBJbnRlcm5hbCB0cmFuc2ZlciAoc2FtZSBob2xkZXIpIHwgbWF0Y2hpbmcgZGViaXQgKyBjcmVkaXQgaW4gb25lIHRyYW5zYWN0aW9uIHwg4oCUIHwKfCBNYW5kYXRlIHJlcXVlc3RlZCB8IOKAlCB8IHBlbmRpbmcgYmxvY2sgY3JlYXRlZCB8CnwgQmFuayBibG9jayBjb25maXJtZWQgfCAqKm5vIGRlYml0KiogfCBibG9jayDihpIgY29uZmlybWVkIHwKfCBBbGxvdG1lbnQgcmVjb3JkZWQgfCDigJQgKG5vIGNhc2ggbW92ZXMpIHwgbm8gYWxsb3RtZW50IOKGkiByZWxlYXNlIGV4cGVjdGVkIHwKfCBCYW5rIGRlYml0cyBhbGxvdG1lbnQgfCBzaW5nbGUgZGViaXQgb2YgdGhlIGFjdHVhbCBjb3N0IG9ubHkgfCBjb3N0IHBhcnQgY29udmVydGVkLCByZW1haW5kZXIg4oaSIHJlbGVhc2UgZXhwZWN0ZWQgfAp8IEJhbmsgY29uZmlybXMgdW5ibG9jayB8IOKAlCB8IHJlbGVhc2VkLCBmdW5kcyBhdmFpbGFibGUgYWdhaW4gfAoKU2FmZWd1YXJkczogZXZlcnkgd3JpdGUgcnVucyBpbiBhIFNFUklBTElaQUJMRSB0cmFuc2FjdGlvbiB3aXRoIHJldHJpZXMsIHNvIHNpbXVsdGFuZW91cyBlbnRyaWVzIG5ldmVyIGxvc2UgdXBkYXRlcy4gUmVxdWVzdHMgY2FycnkgaWRlbXBvdGVuY3kga2V5cywgc28gYSByZXBlYXRlZCBzdGF0dXMgdXBkYXRlIG9yIGRvdWJsZS1jbGljayBwb3N0cyBub3RoaW5nIHR3aWNlLiBEZWJpdHMgdGhhdCBleGNlZWQgYXZhaWxhYmxlIGZ1bmRzIGFyZSByZWZ1c2VkIGFuZCBwb2ludCB5b3UgdG8gcmVjb25jaWxlLiBMZWRnZXIgaGlzdG9yeSBpcyBuZXZlciBlZGl0ZWQ6IGNvcnJlY3Rpb25zIGFyZSBTdXBlci1BZG1pbi1hcHByb3ZlZCByZXZlcnNhbHMuCgojIyBTZWN1cml0eSBub3RlcwoKLSBQQU4gaXMgbmV2ZXIgc3RvcmVkIGluIGNsZWFyIHRleHQ6IG9ubHkgYSBrZXllZCBITUFDIChmb3IgZHVwbGljYXRlIGRldGVjdGlvbikgYW5kIGEgbWFza2VkIGZvcm0uIEJhbmsgYWNjb3VudCBudW1iZXJzIGtlZXAgb25seSB0aGUgbGFzdCA0IGRpZ2l0cy4KLSBQZXJtaXNzaW9ucyBhcmUgZW5mb3JjZWQgaW4gdGhlIEFQSSBmb3IgZXZlcnkgcXVlcnksIG5vdCBqdXN0IGhpZGRlbiBpbiB0aGUgVUkuIEFjY291bnQgTWFuYWdlcnMgc2VlIG9ubHkgdGhlaXIgYXNzaWduZWQgYWNjb3VudHMuIEZpbmFuY2UgYWNjZXNzIG5lZWRzIGV4cGxpY2l0IGZsYWdzLgotIFNlc3Npb25zOiBKV1QgcmVsb2FkZWQgYWdhaW5zdCB0aGUgZGF0YWJhc2Ugb24gZXZlcnkgcmVxdWVzdCwgc28gZGVhY3RpdmF0aW9uLCByb2xlIGNoYW5nZSBvciAic2lnbiBvdXQgZXZlcnl3aGVyZSIgYXBwbGllcyBpbW1lZGlhdGVseS4gTG9ja291dCBhZnRlciA1IGZhaWxlZCBsb2dpbnMuIFJhdGUgbGltaXRpbmcuIEhlbG1ldCBoZWFkZXJzLgotIEF1ZGl0IGxvZyBpcyBhcHBlbmQtb25seSBhbmQgcmVkYWN0cyBwYXNzd29yZHMsIGhhc2hlcywgT1RQcyBhbmQgaWRlbnRpdHkgbnVtYmVycy4KLSBQcm9kdWN0aW9uIGNoZWNrbGlzdCBiZWZvcmUgcmVhbCBkYXRhOiBzZXQgc3Ryb25nIGBKV1RfU0VDUkVUYCBhbmQgYSBzZXBhcmF0ZSBgUEFOX0hBU0hfS0VZYCwgc2VydmUgb3ZlciBIVFRQUywgdXNlIG1hbmFnZWQgUG9zdGdyZVNRTCB3aXRoIGVuY3J5cHRpb24gYXQgcmVzdCBhbmQgZGFpbHkgYmFja3VwcyAodGVzdCBhIHJlc3RvcmUpLCBlbmFibGUgTUZBIGZvciBldmVyeSBlbXBsb3llZSwgYW5kIG5ldmVyIGNvcHkgcHJvZHVjdGlvbiBkYXRhIGludG8gZGV2ZWxvcG1lbnQuCg==
+# Bulk IPO Management System — Version 1
+
+Internal web app for a team (one Super Admin and up to ~10 Account Managers) that prepares and tracks Mainboard IPO applications for around 1,000 individual demat accounts. The app tracks:
+
+- the Financial Managers who oversee those bank accounts,
+- application, mandate and allotment status,
+- an append-only ledger of recorded money movements,
+- tickets, notifications, reports and audit logs.
+
+It does **not** move real money, place orders, sell shares or log in to broker accounts. 
+Every financial entry records something that already happened at the bank or registrar.
+
+## What's in V1
+
+| Roadmap phase | Status |
+|---|---|
+| 03 Architecture & database (Prisma/PostgreSQL, migrations, seed for 1,000 accounts) | ✅ |
+| 04 Authentication, MFA (TOTP), roles, account assignments, audit engine | ✅ |
+| 05 Individual accounts: list/search/filter, detail, create/edit, CSV bulk import with row-level errors, notes, activity | ✅ (document uploads → V2) |
+| 06 Financial Managers with their **own** bank accounts (SBI, Mehsana, BoB…) and a separate ledger; individuals' ledger with Add/Debit/Transfer, reconciliation, corrections & reversals | ✅ |
+| Manager UPI pool (five active IDs per login). Super Admin assigns pools alongside personal UPI IDs. Select a pool when preparing a batch and filter bids or ledger transactions by pool | ✅ |
+| 07 IPO listings, subscriptions, GMP history (labelled unofficial), configurable versioned research scoring, status sync | ✅ (manual/admin data entry; provider adapters → V2) |
+| 08 Application preparation (single + batch), validation hold, separate bid/mandate/allotment statuses, history, bulk status, status-report import | ✅ (IPO Premium maturity level 1 + 2) |
+| 09 Allotments (manual + file import), debit/release confirmation, holdings | ✅ (gift transfers and Angel One holdings sync → later phase) |
+| 10 Tickets, comments, Super-Admin-only resolve/close/reopen, notes, in-app notifications | ✅ (notifications refresh every 20 s) |
+| 11 Dashboard, analytics, Account Manager performance, 17 of 18 reports with Excel/CSV export | ✅ (IPO-05 gift transfers → later; PDF via browser print) |
+| 12 Testing & security | ✅ 20 calculation unit tests + 24 API end-to-end tests |
+
+### Deliberately not built yet
+- **Gift transfers** (IPO-05 report, transfer workflow). Deferred at your request.
+- **Live integrations** (IPO Premium API, Angel One holdings, market-data providers). Each needs an authorised, documented API first. The code has no browser macros and never stores broker passwords, PINs or OTPs.
+- Identity-document upload and storage, BullMQ background workers and WebSocket push. V1 uses an in-process 15-minute IPO status job and polls for notifications.
+
+## Put it online for testing (Render, free)
+
+`render.yaml` sets up one free web service (website + API together) and a free PostgreSQL database with the fake sample data.
+
+1. Sign in at https://render.com (GitHub sign-in is easiest).
+2. **New → Blueprint**, choose this repository, click **Apply**.
+3. Wait for the first deploy (about 10 minutes), then open the service's `onrender.com` link.
+4. Sign in as `admin@example.test`. The password is the **SEED_ADMIN_PASSWORD** value under the service's **Environment** tab.
+
+Free services sleep after a period without visits, so the first page after a pause can take about a minute. Render's free database is temporary, so check its expiry in the Render dashboard. Use this only for fake test data.
+
+## Easiest way to test on a Mac
+
+1. Install **Docker Desktop** (https://www.docker.com/products/docker-desktop/) and open it once.
+2. Install **Node.js LTS** (https://nodejs.org).
+3. Open Terminal in this folder and run `bash start-mac.sh`. It opens http://localhost:3000 when ready.
+
+Run `bash start-mac.sh --reset` to wipe the test data and start fresh.
+
+## Quick start (local, manual)
+
+Requirements: Node 20+, Docker (or a local PostgreSQL 16).
+
+```bash
+cp .env.example .env              # then set JWT_SECRET to a long random value (openssl rand -hex 32)
+docker compose up -d postgres     # database
+npm install                       # also generates the Prisma client
+npm run db:generate
+npm run db:migrate                # creates tables
+npm run build:shared              # shared calculation engine
+npm run db:seed                   # 1,000 synthetic investors, IPOs, applications, tickets
+npm run dev:api                   # http://localhost:4000/api
+npm run dev:web                   # http://localhost:3000  (in another terminal)
+```
+
+Create `apps/web/.env.local` with `NEXT_PUBLIC_API_URL=http://localhost:4000/api` if the API runs elsewhere.
+
+**Seed sign-ins** (synthetic data only, password from `SEED_ADMIN_PASSWORD`, default `ChangeMe!2026`):
+- `admin@example.test`: Super Admin
+- `manager1@example.test`: Account Manager who can view and enter finance
+- `manager2@example.test`, `manager3@example.test`: Account Managers with no finance access
+- `manager4@example.test`: inactive
+
+Change these passwords and turn on MFA (Settings) before any real use. `npm run db:seed -- --reset` wipes everything and reseeds.
+
+## Tests
+
+```bash
+npm run test                      # calculation engine unit tests (packages/shared)
+# with the API running against a freshly seeded DB:
+npm run test:e2e -w @ipo/api      # 24 end-to-end tests: ledger, blocks, allotment, idempotency, concurrency, permissions
+```
+
+## Project layout
+
+```
+apps/api        NestJS API (auth, accounts, finance, ipos, applications, tickets, dashboard, reports, audit)
+apps/web        Next.js 15 + Tailwind web app (desktop and mobile)
+packages/shared Pure TypeScript calculation engine (money, positions, allotments, scoring, masking) + tests
+packages/database Prisma schema, migrations, seed
+```
+
+## How the money is calculated
+
+All amounts are stored as integer **paise** (`BigInt`); no floating point anywhere in the ledger. The rules live in `packages/shared/src/finance.ts` and are used by every screen and report.
+
+| Term | Definition |
+|---|---|
+| Ledger balance | Opening balance + posted credits − posted debits (per bank account) |
+| Pending block | Mandates requested but not yet blocked by the bank |
+| Confirmed block | Blocks the bank has confirmed (includes amounts awaiting release) |
+| Available | Ledger balance − confirmed blocks |
+| Projected available | Available − pending blocks |
+
+| Event | Ledger | Blocks |
+|---|---|---|
+| Add Money / Debit Money | credit / debit | — |
+| Internal transfer (same holder) | matching debit + credit in one transaction | — |
+| Mandate requested | — | pending block created |
+| Bank block confirmed | **no debit** | block → confirmed |
+| Allotment recorded | — (no cash moves) | no allotment → release expected |
+| Bank debits allotment | single debit of the actual cost only | cost part converted, remainder → release expected |
+| Bank confirms unblock | — | released, funds available again |
+
+Safeguards: every write runs in a SERIALIZABLE transaction with retries, so simultaneous entries never lose updates. Requests carry idempotency keys, so a repeated status update or double-click posts nothing twice. Debits that exceed available funds are refused and point you to reconcile. Ledger history is never edited: corrections are Super-Admin-approved reversals.
+
+## Security notes
+
+- PAN is never stored in clear text: only a keyed HMAC (for duplicate detection) and a masked form. Bank account numbers keep only the last 4 digits.
+- Permissions are enforced in the API for every query, not just hidden in the UI. Account Managers see only their assigned accounts. Finance access needs explicit flags.
+- Sessions: JWT reloaded against the database on every request, so deactivation, role change or "sign out everywhere" applies immediately. Lockout after 5 failed logins. Rate limiting. Helmet headers.
+- Audit log is append-only and redacts passwords, hashes, OTPs and identity numbers.
+- Production checklist before real data: set strong `JWT_SECRET` and a separate `PAN_HASH_KEY`, serve over HTTPS, use managed PostgreSQL with encryption at rest and daily backups (test a restore), enable MFA for every employee, and never copy production data into development.
+
+
+
+Manager UPI pools are linked to a financial manager bank account. Admin additions are approved immediately, and manager additions require admin approval in Settings. Existing UPI entries need an admin to select their funding bank and approve them. Historical applications keep their existing funding records.
+
+Manager statements show net funds recorded in the manager ledger, current IPO holds, confirmed allotment debits, expected bank balance and spendable balance. Expected bank balance equals net ledger funds minus confirmed allotment debits. Spendable balance also subtracts confirmed holds and amounts awaiting release. Anomaly detection is listed as planned.
